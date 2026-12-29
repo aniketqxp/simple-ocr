@@ -127,7 +127,7 @@ function scan(text) {
 // an operator before and an operator, closer or line end after keeps decorators,
 // matrix multiplication, @"verbatim" strings and @@vars intact.
 const MISREAD_ZERO =
-  /(?<=(?:[=<>+\-*/%([,:]|\breturn)[ \t]*)[@©](?=[ \t]*(?:$|[:;,)\]}#]|[=<>!+\-*/%&|^]))/gm;
+  /(?<=(?:[=<>+\-*/%([,:]|\breturn)[ \t]*)[@©](?=[ \t]*(?:$|[:;,)\]}#]|[=<>!+\-*/%&|^])|[ \t]+(?:and|or|is|in|not)(?![\p{L}\p{N}_$]))/gmu;
 
 // Whole tokens where "1" for "l" produces a non-word. Deliberately short.
 const MISREAD_WORDS = { tota1: 'total', e1se: 'else', e1if: 'elif', whi1e: 'while', Fa1se: 'False' };
@@ -136,7 +136,21 @@ const MISREAD_WORD = new RegExp(
   'gu'
 );
 
-const FULLWIDTH = { '﹦': '=', '＋': '+' };
+const FULLWIDTH = {
+  '﹦': '=',
+  '＝': '=',
+  '＋': '+',
+  '－': '-',
+  '＊': '*',
+  '／': '/',
+  '＜': '<',
+  '＞': '>',
+  '！': '!',
+  '：': ':',
+  '；': ';',
+  '，': ',',
+};
+const FULLWIDTH_PATTERN = new RegExp(`[${Object.keys(FULLWIDTH).join('')}]`, 'g');
 
 export function cleanOCRText(input) {
   const { text, isCode } = scan(input);
@@ -144,7 +158,7 @@ export function cleanOCRText(input) {
 
   // Every replacement is either same-length or applied last, so offsets stay valid.
   return text
-    .replace(/[﹦＋]/g, inCode((match) => FULLWIDTH[match]))
+    .replace(FULLWIDTH_PATTERN, inCode((match) => FULLWIDTH[match]))
     .replace(MISREAD_ZERO, inCode(() => '0'))
     .replace(MISREAD_WORD, inCode((match) => MISREAD_WORDS[match]));
 }

@@ -25,6 +25,7 @@ const UNTOUCHED_CODE = {
   'template literal': 'const s = `\n  = @ ${tota1}\n`;',
   decorators: '@property\ndef x(self):\n    pass\n\n  @functools.cache\n',
   'matrix multiply and instance variables': 'c = a @ b\n@count = @@total + @x',
+  'at-identifier after operator': 'x = @and_flag\ny = @or_val',
   'verbatim string and suppression': 'var p = @"C:\dir";\n$h = @$map["k"];\n$f = @fopen($p);',
   'longer names containing tota1': 'subtota1 = tota12 + obj.tota1 + $tota1',
   'unpaired quote': "fn f<'a>(x = @) {}",
@@ -41,12 +42,14 @@ for (const [name, source] of Object.entries(UNTOUCHED_CODE)) {
 const REPAIRS = [
   ['misread zero at line end', 'count = @\nnext = ©', 'count = 0\nnext = 0'],
   ['misread zero between operators', 'if n==©:\n    f(@, ©)\n    return @', 'if n==0:\n    f(0, 0)\n    return 0'],
+  ['misread zero before keyword operator', 'if n == @ and m >= © or k == @:', 'if n == 0 and m >= 0 or k == 0:'],
   ['misread zero keeps CRLF', 'a = @\r\nb = 1', 'a = 0\r\nb = 1'],
   ['non-word keyword confusions', 'whi1e x:\n    e1se = Fa1se', 'while x:\n    else = False'],
   ['curly delimiters only', 'print(“it’s OK”, ‘a’)', 'print("it’s OK", \'a\')'],
   ['curly apostrophe inside curly pair', 'x = ‘it’s’', "x = 'it’s'"],
   ['mixed straight and curly pair', 'return "OK” + tota1', 'return "OK" + total'],
   ['fullwidth operators outside strings', 'a ﹦ b ＋ "＋"', 'a = b + "＋"'],
+  ['fullwidth ASCII operators and punctuation outside strings', 'if a ＜＝ b and c ＞ 0：\n    total ＝ a ＋ b # “＝”', 'if a <= b and c > 0:\n    total = a + b # “＝”'],
 ];
 
 for (const [name, input, expected] of REPAIRS) {
@@ -64,6 +67,11 @@ test('every fixture-independent cleanup is idempotent', () => {
 test('text mode does not relabel words that start with O', () => {
   const prose = 'Only one output.\nOCR is local.\nO(n log n) sorting\nO Canada';
   assert.equal(formatTextMode(prose), prose);
+});
+
+test('text mode leaves glued option labels unchanged', () => {
+  const glued = 'Choose one:\nOFirst item\nOSecond item\nOThird item';
+  assert.equal(formatTextMode(glued), glued);
 });
 
 test('text mode preserves blank lines, indentation and CRLF while relabelling', () => {

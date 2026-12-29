@@ -1,0 +1,88 @@
+{
+  "authored_synthetic": true,
+  "independent_generalization": false,
+  "private_images": false,
+  "note": "Small fresh authored adversarial challenge set for testing conservative cleanup and documenting failure modes. Pure text/code inputs only (no real Tesseract runs); do not treat as independent generalization.",
+  "cases": [
+    {
+      "id": "adv-zero-before-keyword-op",
+      "category": "repair",
+      "mode": "code",
+      "description": "Misread zero (@/©) immediately before Python boolean keyword operators (and/or) and colon.",
+      "input_text": "if count == @ and limit >= ©:\n    return @",
+      "target_text": "if count == 0 and limit >= 0:\n    return 0"
+    },
+    {
+      "id": "adv-fullwidth-operators",
+      "category": "repair",
+      "mode": "code",
+      "description": "Unicode fullwidth ASCII operators/punctuation outside strings.",
+      "input_text": "if a ＜＝ b and c ＞ 0：\n    total ＝ a ＋ b",
+      "target_text": "if a <= b and c > 0:\n    total = a + b"
+    },
+    {
+      "id": "adv-compact-eq-preserve",
+      "category": "preserve",
+      "mode": "code",
+      "description": "Valid compact == and != operators with 4/8-space indentation must stay unchanged.",
+      "input_text": "def check(a, b):\n    if a==b:\n        return a!=b\n",
+      "target_text": "def check(a, b):\n    if a==b:\n        return a!=b\n"
+    },
+    {
+      "id": "adv-decorator-and-matmul",
+      "category": "preserve",
+      "mode": "code",
+      "description": "Python decorator and matrix multiply operator (@) must stay unchanged.",
+      "input_text": "@cache\ndef dot(a, b):\n    return a @ b",
+      "target_text": "@cache\ndef dot(a, b):\n    return a @ b"
+    },
+    {
+      "id": "adv-strings-comments-protected",
+      "category": "preserve",
+      "mode": "code",
+      "description": "Fullwidth symbols, @/©, and tota1 inside strings and comments must stay verbatim.",
+      "input_text": "label = \"a ＝ b, @ and ©\"\n# note: if x == @ and y == ©\nval = 'tota1'",
+      "target_text": "label = \"a ＝ b, @ and ©\"\n# note: if x == @ and y == ©\nval = 'tota1'"
+    },
+    {
+      "id": "adv-glued-option-label",
+      "category": "ambiguous-preserve",
+      "mode": "text",
+      "description": "Glued O-prefixed lines (OFirst/OSecond) are ambiguous with capitalized words and must not be relabelled.",
+      "input_text": "Choose one:\nOFirst item\nOSecond item\nOThird item",
+      "target_text": "Choose one:\nOFirst item\nOSecond item\nOThird item"
+    },
+    {
+      "id": "adv-prose-leading-o",
+      "category": "known-false-positive",
+      "mode": "text",
+      "description": "Two poetic lines starting with 'O ' trigger formatTextMode's >=2 option-line heuristic (documented limitation).",
+      "input_text": "O Romeo, wherefore art thou?\nO captain, my captain.",
+      "target_text": "O Romeo, wherefore art thou?\nO captain, my captain."
+    },
+    {
+      "id": "adv-mcq-double-spaced",
+      "category": "known-tradeoff",
+      "mode": "text",
+      "description": "Mirrors Tesseract paragraph-splitting blank lines between MCQ options; conservative mode leaves blank lines intact.",
+      "input_text": "Pick the local engine:\nO Tesseract WASM\n\nO Remote REST API\n\nO Cloud OCR",
+      "target_text": "Pick the local engine:\nA. Tesseract WASM\nB. Remote REST API\nC. Cloud OCR"
+    },
+    {
+      "id": "adv-mcq-indented-wrapped",
+      "category": "preserve",
+      "mode": "text",
+      "description": "Indented, wrapped MCQ options with CRLF and blank lines must preserve spacing while relabelling.",
+      "input_text": "Question:\r\n\r\n  O alpha line\r\n  continued\r\n\r\n  O beta line",
+      "target_text": "Question:\r\n\r\n  A. alpha line\r\n  continued\r\n\r\n  B. beta line"
+    },
+    {
+      "id": "adv-lost-indentation",
+      "category": "unresolved-recognition",
+      "mode": "code",
+      "description": "Lost source indentation must not be guessed; only unambiguous @ -> 0 repair applies.",
+      "input_text": "def f(x):\nif x == @:\nreturn x",
+      "target_text": "def f(x):\n    if x == 0:\n        return x"
+    }
+  ]
+}
