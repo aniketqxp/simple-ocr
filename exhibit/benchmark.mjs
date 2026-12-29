@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
-import { formatTextMode, formatCodeMode } from '../src/format.js';
+import { execFileSync } from 'node:child_process';
+import { formatTextMode, formatCodeMode, trimOuterBlankLines } from '../src/format.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const manifestPath = path.join(__dirname, 'fixtures', 'manifest.json');
@@ -48,28 +49,39 @@ function measure(reference, hypothesis) {
   };
 }
 
+const readJson = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, name), 'utf-8'));
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+const recognition = readJson('recognition.json');
+const baseline = readJson('baseline-f4e25f3.json');
 
-// Warm up JS engine briefly? No, keep honest cold/single-run + 200-iter median timing.
+// The cleaner as it was at f4e25f3, loaded from git so old and new run on identical input.
+const oldSource = execFileSync('git', ['show', 'f4e25f3:src/format.js'], { cwd: __dirname, encoding: 'utf-8' });
+const old = await import(`data:text/javascript,${encodeURIComponent(oldSource)}`);
+
+const median = (values) => Number([...values].sort((a, b) => a - b)[Math.floor(values.length / 2)].toFixed(4));
+const unindented = (text) => text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).join('\n');
+
 const rows = manifest.fixtures.map((fixture) => {
-  const runner = fixture.mode === 'code' ? formatCodeMode : formatTextMode;
-
-  const t0 = performance.now();
+  const isCode = fixture.mode === 'code';
+  const runner = isCode ? formatCodeMode : formatTextMode;
+  const oldRunner = isCode ? old.formatCodeMode : old.formatTextMode;
   const output = runner(fixture.cleanup_input_text);
-  const singleMs = Number((performance.now() - t0).toFixed(4));
 
-  const iters = 200;
   const samples = [];
-  for (let i = 0; i < iters; i += 1) {
+  for (let i = 0; i < 200; i += 1) {
     const s0 = performance.now();
     runner(fixture.cleanup_input_text);
     samples.push(performance.now() - s0);
   }
-  samples.sort((a, b) => a - b);
-  const medianMs = Number(samples[Math.floor(samples.length / 2)].toFixed(4));
+
+  const { runs } = recognition.fixtures.find((f) => f.id === fixture.id);
+  const recognized = trimOuterBlankLines(runs[0].text);
+  // The PNG renders cleanup_input_text, so that is the recognition ground truth.
+  const rendered = fixture.cleanup_input_text;
 
   const before = measure(fixture.target_text, fixture.cleanup_input_text);
   const after = measure(fixture.target_text, output);
+  const previous = baseline.fixtures.find((f) => f.id === fixture.id).cleanup;
 
   return {
     id: fixture.id,
@@ -79,70 +91,65 @@ const rows = manifest.fixtures.map((fixture) => {
     input_kind: fixture.input_kind,
     description: fixture.description,
     target_text: fixture.target_text,
+    rendered_text: rendered,
     cleanup_input_text: fixture.cleanup_input_text,
     cleanup_output_text: output,
-    image: {
-      width: fixture.width,
-      height: fixture.height,
-      bytes: fixture.bytes,
-      sha256: fixture.sha256,
-    },
-    extraction: {
-      status: 'blocked',
-      reason: 'eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.',
-      output_text: null,
-      metrics: null,
-      duration_ms: null,
+    image: { width: fixture.width, height: fixture.height, bytes: fixture.bytes, sha256: fixture.sha256 },
+    recognition: {
+      output_text: recognized,
+      metrics: measure(rendered, recognized),
+      metrics_ignoring_indentation: measure(unindented(rendered), unindented(recognized)),
+      identical_across_runs: runs.every((r) => r.text === runs[0].text),
+      median_init_ms: median(runs.map((r) => r.initMs)),
+      median_recognize_ms: median(runs.map((r) => r.recognizeMs)),
     },
     cleanup: {
-      fn: fixture.mode === 'code' ? 'formatCodeMode -> cleanOCRText' : 'formatTextMode',
+      fn: isCode ? 'formatCodeMode -> cleanOCRText' : 'formatTextMode',
       source: 'src/format.js',
-      single_run_ms: singleMs,
-      median_200_ms: medianMs,
+      median_200_ms: median(samples),
       before_metrics: before,
       after_metrics: after,
       cer_delta: Number((after.cer - before.cer).toFixed(4)),
       wer_delta: Number((after.wer - before.wer).toFixed(4)),
+      f4e25f3_output_text: previous ? oldRunner(fixture.cleanup_input_text) : null,
+      f4e25f3_after_metrics: previous.after_metrics,
+    },
+    end_to_end: {
+      output_text: runner(recognized),
+      recognized_only_metrics: measure(fixture.target_text, recognized),
+      metrics: measure(fixture.target_text, runner(recognized)),
+      f4e25f3_metrics: measure(fixture.target_text, oldRunner(recognized)),
     },
   };
 });
 
+function pooled(pick) {
+  const all = rows.map(pick);
+  const sum = (key) => all.reduce((total, m) => total + m[key], 0);
+  return {
+    cer: Number((sum('char_edits') / sum('ref_chars')).toFixed(4)),
+    wer: Number((sum('word_edits') / sum('ref_words')).toFixed(4)),
+    char_edits: sum('char_edits'),
+    ref_chars: sum('ref_chars'),
+  };
+}
+
 const report = {
   generated_at: new Date().toISOString(),
   node_version: process.version,
-  fixture_set_note: 'Small authored synthetic fixture set only. Results measure deterministic src/format.js cleanup on authored inputs and do NOT measure live Tesseract OCR or claim generalization.',
-  engine_audit: {
-    package_dependency: 'tesseract.js@^4.1.1',
-    worktree_node_modules_present: fs.existsSync(path.join(__dirname, '..', 'node_modules')),
-    parent_repo_tesseract_assets: [
-      { path: 'node_modules/tesseract.js/dist/worker.min.js', bytes: 125479, present_in_parent_repo: true },
-      { path: 'node_modules/tesseract.js-core/tesseract-core.wasm', bytes: 3458346, present_in_parent_repo: true },
-      { path: 'node_modules/tesseract.js-core/tesseract-core-simd.wasm', bytes: 3458774, present_in_parent_repo: true },
-      { path: 'eng.traineddata / eng.traineddata.gz', bytes: null, present_in_parent_repo: false },
-    ],
-    default_network_origins_in_source: [
-      {
-        origin: 'https://cdn.jsdelivr.net/npm/tesseract.js@v4.1.4/dist/worker.min.js',
-        kind: 'model/runtime asset CDN (not user document upload)',
-        source: 'tesseract.js default workerPath (src/ocr.js does not override)',
-      },
-      {
-        origin: 'https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz',
-        kind: 'model asset CDN (not user document upload)',
-        source: 'tesseract.js default langPath (src/ocr.js does not override)',
-      },
-      {
-        origin: 'https://fonts.googleapis.com/css2?family=Inter:...',
-        kind: 'font CDN (not user document upload)',
-        source: 'src/styles/base.css line 1',
-      },
-      {
-        origin: 'https://router.huggingface.co/v1/chat/completions',
-        kind: 'optional remote text API (disabled unless VITE_HF_API_TOKEN is set; sends OCR text, not image bytes)',
-        source: 'src/llm.js line 7',
-      },
-    ],
-    user_image_bytes_boundary: 'Image files are read locally via FileReader.readAsDataURL() in src/app.js and passed to Tesseract.recognize() in src/ocr.js. No user image bytes are uploaded by any source file.',
+  browser: recognition.userAgent,
+  runs_per_fixture: recognition.runsPerFixture,
+  crop: recognition.crop,
+  fixture_set_note: 'Four authored synthetic images in clean system fonts. Too small and too easy to say anything about scans, photos, handwriting or real screenshots.',
+  engine: 'tesseract.js 4.1.4, tesseract.js-core 4.0.4, tessdata_fast 4.1.0 eng (LSTM only); see docs/ocr-assets.md',
+  totals: {
+    recognition: pooled((r) => r.recognition.metrics),
+    cleanup_before: pooled((r) => r.cleanup.before_metrics),
+    cleanup_after: pooled((r) => r.cleanup.after_metrics),
+    cleanup_after_f4e25f3: pooled((r) => r.cleanup.f4e25f3_after_metrics),
+    end_to_end_recognized_only: pooled((r) => r.end_to_end.recognized_only_metrics),
+    end_to_end: pooled((r) => r.end_to_end.metrics),
+    end_to_end_f4e25f3: pooled((r) => r.end_to_end.f4e25f3_metrics),
   },
   fixtures: rows,
 };
@@ -151,6 +158,9 @@ fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + '\n', 'utf-8');
 console.log(`Wrote ${outPath}`);
 for (const r of rows) {
   console.log(
-    `${r.id} [${r.mode}] before CER=${r.cleanup.before_metrics.cer} WER=${r.cleanup.before_metrics.wer} -> after CER=${r.cleanup.after_metrics.cer} WER=${r.cleanup.after_metrics.wer} (delta CER=${r.cleanup.cer_delta}) median=${r.cleanup.median_200_ms}ms`
+    `${r.id}: recognition CER=${r.recognition.metrics.cer} WER=${r.recognition.metrics.wer} ${r.recognition.median_recognize_ms}ms | ` +
+    `cleanup ${r.cleanup.before_metrics.cer}->${r.cleanup.after_metrics.cer} | end-to-end ${r.end_to_end.metrics.cer} (old ${r.end_to_end.f4e25f3_metrics.cer})`
   );
+  console.log(JSON.stringify(r.recognition.output_text));
 }
+console.log(report.totals);

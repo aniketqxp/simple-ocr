@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Browser OCR Exhibit — What / How / How-Well</title>
+    <link rel="icon" href="data:," />
     <style>
       :root {
         --bg-primary: #ffffff;
@@ -281,11 +282,11 @@
           <div class="logo">O</div>
           <div>
             <h1>Browser OCR Exhibit</h1>
-            <div class="sub">Private what / how / how-well record · Zero external requests</div>
+            <div class="sub">Private what / how / how-well record · Recognition runs locally</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <span class="pill warn" id="engineStatusPill">OCR Extraction: Blocked Offline</span>
+          <span class="pill ok" id="engineStatusPill">Local Tesseract: measured</span>
           <button class="toggle-btn" id="themeToggle" type="button">Dark mode</button>
         </div>
       </header>
@@ -295,19 +296,16 @@
         <h3>Client-side image-to-text app with two post-processing modes</h3>
         <p>
           The existing Vite + vanilla JS app (<code>index.html</code>, <code>src/app.js</code>, <code>src/ocr.js</code>,
-          <code>src/format.js</code>, <code>src/llm.js</code>) reads user images in the browser, runs
+          <code>src/format.js</code>) reads user images in the browser, runs
           <code>tesseract.js</code> (<code>eng</code>), and passes recognized text through either
-          <code>formatTextMode</code> (line cleanup &amp; <code>O </code> multiple-choice re-labeling) or
-          <code>formatCodeMode</code> (<code>cleanOCRText</code> regex substitutions). An optional Hugging Face API
-          call exists in <code>src/llm.js</code> only when <code>VITE_HF_API_TOKEN</code> is set.
+          <code>formatTextMode</code> (<code>O </code> multiple-choice re-labeling) or
+          <code>formatCodeMode</code> (<code>cleanOCRText</code>, narrow repairs outside strings and comments). The optional Hugging Face
+          text upload that existed before has been removed.
         </p>
         <div class="callout">
-          <strong>Offline blocker — app preserved, no OCR output invented:</strong>
-          <code>tesseract.js</code> 4.1.4 and <code>tesseract.js-core</code> 4.0.4 WASM exist in the parent repo's
-          <code>node_modules</code>, but <code>eng.traineddata(.gz)</code> is <strong>not present locally</strong> and
-          this worktree has no <code>node_modules</code>. Per scope rules, no CDN model download or external API call
-          was performed. Stage 1 (Tesseract recognition) is explicitly marked <strong>Blocked</strong>; Stage 2
-          (deterministic <code>src/format.js</code> cleanup) is measured directly on 4 authored synthetic fixtures.
+          <strong>Small set, easy images:</strong> every number here comes from four authored synthetic PNGs rendered
+          in clean system fonts. They show that the pipeline runs and where it fails on these inputs. They do not
+          estimate accuracy on scans, photos, handwriting or real screenshots.
         </div>
       </section>
 
@@ -318,57 +316,62 @@
             <div class="label">1. User Image Bytes</div>
             <span class="pill ok">Stays Local</span>
             <p style="font-size:13px;margin-top:8px;">
-              <code>FileReader.readAsDataURL(file)</code> in <code>src/app.js</code> keeps images in memory and passes
-              the data URL to <code>Tesseract.recognize()</code> in <code>src/ocr.js</code>. No source file uploads
-              user image bytes.
+              <code>FileReader.readAsDataURL(file)</code> in <code>src/app.js</code> passes a data URL to
+              <code>recognizeImage</code> in <code>src/ocr.js</code>. Neither the image nor the text is sent anywhere.
             </p>
           </div>
           <div class="card">
             <div class="label">2. Model &amp; Runtime Assets</div>
-            <span class="pill warn">CDN By Default</span>
+            <span class="pill ok">Served Locally</span>
             <p style="font-size:13px;margin-top:8px;">
-              <code>src/ocr.js</code> does not override <code>workerPath</code>, <code>corePath</code>, or
-              <code>langPath</code>. By default, <code>tesseract.js</code> fetches worker/core from
-              <code>cdn.jsdelivr.net</code> and <code>eng.traineddata.gz</code> from
-              <code>tessdata.projectnaptha.com</code> (not document uploads).
+              Worker and core from <code>tesseract.js</code> 4.1.4 / core 4.0.4, plus <code>eng.traineddata</code> from
+              <code>tessdata_fast</code> 4.1.0 (Apache-2.0, 4.1 MB), all under <code>/ocr/</code> and hash-pinned.
+              See <code>docs/ocr-assets.md</code>.
             </p>
           </div>
           <div class="card">
-            <div class="label">3. Optional Text LLM</div>
-            <span class="pill">Off Unless Token Set</span>
-            <p style="font-size:13px;margin-top:8px;">
-              <code>src/llm.js</code> posts recognized <em>text</em> (not image bytes) to
-              <code>router.huggingface.co/v1/chat/completions</code> only when <code>VITE_HF_API_TOKEN</code> is set.
-              <code>src/styles/base.css</code> also imports Google Fonts.
-            </p>
+            <div class="label">3. Observed Network</div>
+            <span class="pill" id="networkPill">Loading…</span>
+            <p style="font-size:13px;margin-top:8px;" id="networkNote"></p>
           </div>
         </div>
       </section>
 
       <section>
-        <h2>How Well — Extraction vs. Cleanup (Synthetic Fixture Set)</h2>
+        <h2>How Well — Actual Recognition</h2>
         <p>
-          Small authored synthetic PNG fixture set (<code>exhibit/fixtures/</code>, generated by Pillow, zero private
-          images). Metrics compare against known target text using Levenshtein CER/WER.
-          <strong>Do not claim generalization</strong> to scans, handwriting, screenshots, or arbitrary code.
+          Real Tesseract runs in Chromium. Truth is the text <em>drawn in each image</em>; the badge and frame are
+          cropped off first. Times are medians of <span id="runCount">–</span> cold-worker runs on one machine.
         </p>
-
         <div class="table-wrap">
-          <table id="summaryTable">
+          <table>
             <thead>
-              <tr>
-                <th>Fixture</th>
-                <th>Mode</th>
-                <th>Stage 1: OCR Extraction</th>
-                <th>Stage 2: Before CER / WER</th>
-                <th>Stage 2: After CER / WER</th>
-                <th>CER Δ</th>
-                <th>Median Time</th>
-              </tr>
+              <tr><th>Fixture</th><th>Mode</th><th>CER / WER</th><th>CER ignoring indentation</th><th>Worker init</th><th>Recognize</th></tr>
+            </thead>
+            <tbody id="recognitionBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>How Well — Cleanup and End to End (CER / WER)</h2>
+        <p>
+          <strong>Cleanup only</strong> runs on the authored transcripts, not on Tesseract output.
+          <strong>End to end</strong> runs cleanup on the real recognized text. Both compare against the intended
+          text, and both show the earlier cleaner (commit <code>f4e25f3</code>) on the same input.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Fixture</th><th>Cleanup: input</th><th>Cleanup: f4e25f3</th><th>Cleanup: now</th><th>End to end: no cleanup</th><th>End to end: f4e25f3</th><th>End to end: now</th></tr>
             </thead>
             <tbody id="summaryBody"></tbody>
           </table>
         </div>
+        <p style="font-size:13px;">
+          Known costs of the conservative cleaner: it keeps recognized spacing (<code>total==0</code>) and blank lines,
+          and it cannot restore indentation that Tesseract dropped.
+        </p>
 
         <div class="tabs" id="fixtureTabs" role="tablist" aria-label="Synthetic fixtures"></div>
 
@@ -392,7 +395,7 @@
         </div>
         <div class="grid-2">
           <div>
-            <div class="sub" style="margin-bottom:4px;">Input text (synthetic transcript or custom)</div>
+            <div class="sub" style="margin-bottom:4px;">Input text (authored transcript or custom)</div>
             <textarea id="sandboxInput" spellcheck="false"></textarea>
           </div>
           <div>
@@ -505,8 +508,7 @@
           btn.classList.toggle('active', btn.dataset.id === fixture.id);
         });
 
-        const d = fixture.cleanup.cer_delta;
-        const deltaClass = d < 0 ? 'ok' : (d > 0 ? 'bad' : '');
+        const r = fixture.recognition;
         const detail = document.getElementById('fixtureDetail');
         detail.innerHTML = `
           <div class="grid-2">
@@ -521,25 +523,24 @@
               <div class="label">${escapeHtml(fixture.title)} · mode=${escapeHtml(fixture.mode)}</div>
               <p style="font-size:13px;">${escapeHtml(fixture.description)}</p>
               <div class="metric-row">
-                <span class="pill warn">Extraction: Blocked (no eng.traineddata)</span>
-                <span class="pill ${deltaClass}">Cleanup CER ${fmtNum(fixture.cleanup.before_metrics.cer)} → ${fmtNum(fixture.cleanup.after_metrics.cer)} (${fmtDelta(d)})</span>
-                <span class="pill">${fixture.cleanup.median_200_ms.toFixed(4)} ms median</span>
+                <span class="pill">Recognition CER ${fmtNum(r.metrics.cer)}</span>
+                <span class="pill">End to end CER ${fmtNum(fixture.end_to_end.metrics.cer)}</span>
+                <span class="pill">Identical across runs: ${r.identical_across_runs ? 'yes' : 'no'}</span>
               </div>
-              <div class="sub" style="margin-top:10px;">Input kind: <code>${escapeHtml(fixture.input_kind)}</code> (not real Tesseract output)</div>
             </div>
           </div>
           <div class="grid-3">
             <div class="card">
-              <div class="label">Target Text (Ground Truth)</div>
+              <div class="label">Intended Text</div>
               <pre>${escapeHtml(fixture.target_text)}</pre>
             </div>
             <div class="card">
-              <div class="label">Stage 1 · OCR Extraction</div>
-              <pre>BLOCKED: ${escapeHtml(fixture.extraction.reason)}</pre>
+              <div class="label">Tesseract Output (actual)</div>
+              <pre>${escapeHtml(r.output_text)}</pre>
             </div>
             <div class="card">
-              <div class="label">Stage 2 · ${escapeHtml(fixture.cleanup.fn)}</div>
-              <pre>${escapeHtml(fixture.cleanup_output_text)}</pre>
+              <div class="label">After ${escapeHtml(fixture.cleanup.fn)}</div>
+              <pre>${escapeHtml(fixture.end_to_end.output_text)}</pre>
             </div>
           </div>
         `;
@@ -555,21 +556,41 @@
         const res = await fetch('./results.json');
         data = await res.json();
 
-        const tbody = document.getElementById('summaryBody');
-        tbody.innerHTML = data.fixtures.map((f) => {
-          const dc = f.cleanup.cer_delta < 0 ? 'ok' : (f.cleanup.cer_delta > 0 ? 'bad' : '');
-          return `
-            <tr>
-              <td><strong>${escapeHtml(f.title)}</strong><div class="sub"><code>${escapeHtml(f.id)}</code></div></td>
-              <td><code>${escapeHtml(f.mode)}</code></td>
-              <td><span class="pill warn">Blocked</span></td>
-              <td class="num">${fmtNum(f.cleanup.before_metrics.cer)} / ${fmtNum(f.cleanup.before_metrics.wer)}</td>
-              <td class="num">${fmtNum(f.cleanup.after_metrics.cer)} / ${fmtNum(f.cleanup.after_metrics.wer)}</td>
-              <td class="num"><span class="pill ${dc}">${fmtDelta(f.cleanup.cer_delta)}</span></td>
-              <td class="num">${f.cleanup.median_200_ms.toFixed(4)} ms</td>
-            </tr>
-          `;
-        }).join('');
+        const pair = (m) => `${fmtNum(m.cer)} / ${fmtNum(m.wer)}`;
+        const name = (f) => `<td><strong>${escapeHtml(f.title)}</strong><div class="sub"><code>${escapeHtml(f.id)}</code></div></td>`;
+        const t = data.totals;
+        document.getElementById('runCount').textContent = data.runs_per_fixture;
+        document.getElementById('recognitionBody').innerHTML = data.fixtures.map((f) => `
+          <tr>${name(f)}<td><code>${escapeHtml(f.mode)}</code></td>
+            <td class="num">${pair(f.recognition.metrics)}</td>
+            <td class="num">${fmtNum(f.recognition.metrics_ignoring_indentation.cer)}</td>
+            <td class="num">${f.recognition.median_init_ms.toFixed(0)} ms</td>
+            <td class="num">${f.recognition.median_recognize_ms.toFixed(0)} ms</td></tr>`).join('')
+          + `<tr><td><strong>All four (pooled)</strong></td><td></td><td class="num"><strong>${pair(t.recognition)}</strong></td><td></td><td></td><td></td></tr>`;
+
+        document.getElementById('summaryBody').innerHTML = data.fixtures.map((f) => `
+          <tr>${name(f)}
+            <td class="num">${pair(f.cleanup.before_metrics)}</td>
+            <td class="num">${pair(f.cleanup.f4e25f3_after_metrics)}</td>
+            <td class="num">${pair(f.cleanup.after_metrics)}</td>
+            <td class="num">${pair(f.end_to_end.recognized_only_metrics)}</td>
+            <td class="num">${pair(f.end_to_end.f4e25f3_metrics)}</td>
+            <td class="num">${pair(f.end_to_end.metrics)}</td></tr>`).join('')
+          + `<tr><td><strong>All four (pooled)</strong></td>${[t.cleanup_before, t.cleanup_after_f4e25f3, t.cleanup_after, t.end_to_end_recognized_only, t.end_to_end_f4e25f3, t.end_to_end]
+            .map((m) => `<td class="num"><strong>${pair(m)}</strong></td>`).join('')}</tr>`;
+
+        const network = await (await fetch('./network.json')).json().catch(() => null);
+        const pill = document.getElementById('networkPill');
+        if (network) {
+          const clean = network.external_requests.length === 0 && network.non_get_or_body_requests.length === 0;
+          pill.textContent = clean ? '0 external · 0 uploads' : 'Check network.json';
+          pill.className = `pill ${clean ? 'ok' : 'bad'}`;
+          document.getElementById('networkNote').textContent =
+            `${network.http_requests} loopback GET requests captured on ${network.captured_at.slice(0, 10)}, `
+            + 'with all other hostnames unresolvable. Details in exhibit/network.json.';
+        } else {
+          pill.textContent = 'Not captured';
+        }
 
         const tabs = document.getElementById('fixtureTabs');
         tabs.innerHTML = data.fixtures.map((f) => (
@@ -584,7 +605,7 @@
 
         renderDetail(data.fixtures[2] || data.fixtures[0]);
         document.getElementById('footerMeta').textContent =
-          `Generated ${data.generated_at} · Node ${data.node_version} · Existing OCR app files untouched · No external requests`;
+          `Generated ${data.generated_at} · Node ${data.node_version} · ${data.engine}`;
       }
 
       boot().catch((err) => {

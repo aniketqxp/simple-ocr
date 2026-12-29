@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-29T14:30:11.487Z",
+  "method": "Chromium DevTools Network domain on pages and workers; all non-loopback hostnames unresolvable",
+  "http_requests": 61,
+  "external_requests": [],
+  "dev_server_websockets": [
+    "ws://127.0.0.1:5173/"
+  ],
+  "non_get_or_body_requests": [],
+  "ocr_asset_paths": [
+    "/ocr/core/tesseract-core-simd.wasm.js",
+    "/ocr/lang/eng.traineddata",
+    "/ocr/worker.min.js"
+  ],
+  "page_errors": [],
+  "app_flow": {
+    "build": "vite preview of dist",
+    "mode": "code",
+    "fixture": "code-clean.png (uncropped)",
+    "output": "SYNTHETIC FIXTURE    code-clean    mode=code\ndef CalcSum(DataList):\nBase = 0\nfor Item in DataList:\nBase += Item\nreturn Base\n"
+  }
+}

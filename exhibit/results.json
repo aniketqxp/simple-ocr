@@ -1,55 +1,59 @@
 {
-  "generated_at": "2026-12-29T13:56:53.290Z",
+  "generated_at": "2026-12-29T14:30:06.465Z",
   "node_version": "v22.19.0",
-  "fixture_set_note": "Small authored synthetic fixture set only. Results measure deterministic src/format.js cleanup on authored inputs and do NOT measure live Tesseract OCR or claim generalization.",
-  "engine_audit": {
-    "package_dependency": "tesseract.js@^4.1.1",
-    "worktree_node_modules_present": false,
-    "parent_repo_tesseract_assets": [
-      {
-        "path": "node_modules/tesseract.js/dist/worker.min.js",
-        "bytes": 125479,
-        "present_in_parent_repo": true
-      },
-      {
-        "path": "node_modules/tesseract.js-core/tesseract-core.wasm",
-        "bytes": 3458346,
-        "present_in_parent_repo": true
-      },
-      {
-        "path": "node_modules/tesseract.js-core/tesseract-core-simd.wasm",
-        "bytes": 3458774,
-        "present_in_parent_repo": true
-      },
-      {
-        "path": "eng.traineddata / eng.traineddata.gz",
-        "bytes": null,
-        "present_in_parent_repo": false
-      }
-    ],
-    "default_network_origins_in_source": [
-      {
-        "origin": "https://cdn.jsdelivr.net/npm/tesseract.js@v4.1.4/dist/worker.min.js",
-        "kind": "model/runtime asset CDN (not user document upload)",
-        "source": "tesseract.js default workerPath (src/ocr.js does not override)"
-      },
-      {
-        "origin": "https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz",
-        "kind": "model asset CDN (not user document upload)",
-        "source": "tesseract.js default langPath (src/ocr.js does not override)"
-      },
-      {
-        "origin": "https://fonts.googleapis.com/css2?family=Inter:...",
-        "kind": "font CDN (not user document upload)",
-        "source": "src/styles/base.css line 1"
-      },
-      {
-        "origin": "https://router.huggingface.co/v1/chat/completions",
-        "kind": "optional remote text API (disabled unless VITE_HF_API_TOKEN is set; sends OCR text, not image bytes)",
-        "source": "src/llm.js line 7"
-      }
-    ],
-    "user_image_bytes_boundary": "Image files are read locally via FileReader.readAsDataURL() in src/app.js and passed to Tesseract.recognize() in src/ocr.js. No user image bytes are uploaded by any source file."
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+  "runs_per_fixture": 3,
+  "crop": {
+    "x": 4,
+    "y": 54,
+    "right": 4,
+    "bottom": 4
+  },
+  "fixture_set_note": "Four authored synthetic images in clean system fonts. Too small and too easy to say anything about scans, photos, handwriting or real screenshots.",
+  "engine": "tesseract.js 4.1.4, tesseract.js-core 4.0.4, tessdata_fast 4.1.0 eng (LSTM only); see docs/ocr-assets.md",
+  "totals": {
+    "recognition": {
+      "cer": 0.0765,
+      "wer": 0.0469,
+      "char_edits": 30,
+      "ref_chars": 392
+    },
+    "cleanup_before": {
+      "cer": 0.0302,
+      "wer": 0.1212,
+      "char_edits": 12,
+      "ref_chars": 397
+    },
+    "cleanup_after": {
+      "cer": 0.005,
+      "wer": 0.0455,
+      "char_edits": 2,
+      "ref_chars": 397
+    },
+    "cleanup_after_f4e25f3": {
+      "cer": 0.0856,
+      "wer": 0.1061,
+      "char_edits": 34,
+      "ref_chars": 397
+    },
+    "end_to_end_recognized_only": {
+      "cer": 0.0856,
+      "wer": 0.1212,
+      "char_edits": 34,
+      "ref_chars": 397
+    },
+    "end_to_end": {
+      "cer": 0.0705,
+      "wer": 0.0455,
+      "char_edits": 28,
+      "ref_chars": 397
+    },
+    "end_to_end_f4e25f3": {
+      "cer": 0.0856,
+      "wer": 0.1061,
+      "char_edits": 34,
+      "ref_chars": 397
+    }
   },
   "fixtures": [
     {
@@ -60,6 +64,7 @@
       "input_kind": "synthetic-ground-truth",
       "description": "Short plain-English paragraph testing whether formatTextMode preserves clean prose verbatim.",
       "target_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+      "rendered_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
       "cleanup_input_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
       "cleanup_output_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
       "image": {
@@ -68,18 +73,34 @@
         "bytes": 21907,
         "sha256": "38e819457d843ed6877c0700c02724f90dc90032a3c58d6de65cf429feb6d681"
       },
-      "extraction": {
-        "status": "blocked",
-        "reason": "eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.",
-        "output_text": null,
-        "metrics": null,
-        "duration_ms": null
+      "recognition": {
+        "output_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+        "metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 121,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 19,
+          "wer": 0
+        },
+        "metrics_ignoring_indentation": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 121,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 19,
+          "wer": 0
+        },
+        "identical_across_runs": true,
+        "median_init_ms": 1077.7,
+        "median_recognize_ms": 658.5
       },
       "cleanup": {
         "fn": "formatTextMode",
         "source": "src/format.js",
-        "single_run_ms": 0.6145,
-        "median_200_ms": 0.0021,
+        "median_200_ms": 0.0017,
         "before_metrics": {
           "exact_match": true,
           "char_edits": 0,
@@ -99,7 +120,47 @@
           "wer": 0
         },
         "cer_delta": 0,
-        "wer_delta": 0
+        "wer_delta": 0,
+        "f4e25f3_output_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+        "f4e25f3_after_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 121,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 19,
+          "wer": 0
+        }
+      },
+      "end_to_end": {
+        "output_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+        "recognized_only_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 121,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 19,
+          "wer": 0
+        },
+        "metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 121,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 19,
+          "wer": 0
+        },
+        "f4e25f3_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 121,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 19,
+          "wer": 0
+        }
       }
     },
     {
@@ -110,6 +171,7 @@
       "input_kind": "synthetic-ground-truth",
       "description": "Question with 'O ' radio-bullet prefixes matching formatTextMode's optionPattern heuristic.",
       "target_text": "Which stage runs remotely when no token is set?\nA. None of the recognition stages\nB. Hugging Face code cleanup\nC. Server-side image upload",
+      "rendered_text": "Which stage runs remotely when no token is set?\nO None of the recognition stages\nO Hugging Face code cleanup\nO Server-side image upload",
       "cleanup_input_text": "Which stage runs remotely when no token is set?\nO None of the recognition stages\nO Hugging Face code cleanup\nO Server-side image upload",
       "cleanup_output_text": "Which stage runs remotely when no token is set?\nA. None of the recognition stages\nB. Hugging Face code cleanup\nC. Server-side image upload",
       "image": {
@@ -118,18 +180,34 @@
         "bytes": 24786,
         "sha256": "827f1f8cea4c9abece57bec25e9ac730b43c60b7f0f6164c29574b483ff16212"
       },
-      "extraction": {
-        "status": "blocked",
-        "reason": "eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.",
-        "output_text": null,
-        "metrics": null,
-        "duration_ms": null
+      "recognition": {
+        "output_text": "Which stage runs remotely when no token is set?\nO None of the recognition stages\n\nO Hugging Face code cleanup\n\nO Server-side image upload",
+        "metrics": {
+          "exact_match": false,
+          "char_edits": 2,
+          "ref_chars": 135,
+          "cer": 0.0148,
+          "word_edits": 0,
+          "ref_words": 24,
+          "wer": 0
+        },
+        "metrics_ignoring_indentation": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 135,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 24,
+          "wer": 0
+        },
+        "identical_across_runs": true,
+        "median_init_ms": 997.2,
+        "median_recognize_ms": 688.4
       },
       "cleanup": {
         "fn": "formatTextMode",
         "source": "src/format.js",
-        "single_run_ms": 0.0945,
-        "median_200_ms": 0.0078,
+        "median_200_ms": 0.0112,
         "before_metrics": {
           "exact_match": false,
           "char_edits": 6,
@@ -149,7 +227,47 @@
           "wer": 0
         },
         "cer_delta": -0.0435,
-        "wer_delta": -0.125
+        "wer_delta": -0.125,
+        "f4e25f3_output_text": "Which stage runs remotely when no token is set?\nA. None of the recognition stages\nB. Hugging Face code cleanup\nC. Server-side image upload",
+        "f4e25f3_after_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 138,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 24,
+          "wer": 0
+        }
+      },
+      "end_to_end": {
+        "output_text": "Which stage runs remotely when no token is set?\nA. None of the recognition stages\n\nB. Hugging Face code cleanup\n\nC. Server-side image upload",
+        "recognized_only_metrics": {
+          "exact_match": false,
+          "char_edits": 6,
+          "ref_chars": 138,
+          "cer": 0.0435,
+          "word_edits": 3,
+          "ref_words": 24,
+          "wer": 0.125
+        },
+        "metrics": {
+          "exact_match": false,
+          "char_edits": 2,
+          "ref_chars": 138,
+          "cer": 0.0145,
+          "word_edits": 0,
+          "ref_words": 24,
+          "wer": 0
+        },
+        "f4e25f3_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 138,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 24,
+          "wer": 0
+        }
       }
     },
     {
@@ -160,26 +278,43 @@
       "input_kind": "synthetic-ground-truth",
       "description": "Clean code containing uppercase C, D, L, J, S, B, Z, I to expose aggressive character replacements in cleanOCRText.",
       "target_text": "def CalcSum(DataList):\n    Base = 0\n    for Item in DataList:\n        Base += Item\n    return Base",
+      "rendered_text": "def CalcSum(DataList):\n    Base = 0\n    for Item in DataList:\n        Base += Item\n    return Base",
       "cleanup_input_text": "def CalcSum(DataList):\n    Base = 0\n    for Item in DataList:\n        Base += Item\n    return Base",
-      "cleanup_output_text": "def (alcSum()ata[is t): Base = 0 for Item in )ata[is t: Base+= Item return Base",
+      "cleanup_output_text": "def CalcSum(DataList):\n    Base = 0\n    for Item in DataList:\n        Base += Item\n    return Base",
       "image": {
         "width": 840,
         "height": 260,
         "bytes": 18585,
         "sha256": "56f049862d193a60c7447a089112b0c597c963ea08714868a05997fcd8225997"
       },
-      "extraction": {
-        "status": "blocked",
-        "reason": "eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.",
-        "output_text": null,
-        "metrics": null,
-        "duration_ms": null
+      "recognition": {
+        "output_text": "def CalcSum(DataList):\nBase = @\nfor Item in DataList:\nBase += Item\nreturn Base",
+        "metrics": {
+          "exact_match": false,
+          "char_edits": 21,
+          "ref_chars": 98,
+          "cer": 0.2143,
+          "word_edits": 1,
+          "ref_words": 14,
+          "wer": 0.0714
+        },
+        "metrics_ignoring_indentation": {
+          "exact_match": false,
+          "char_edits": 1,
+          "ref_chars": 78,
+          "cer": 0.0128,
+          "word_edits": 1,
+          "ref_words": 14,
+          "wer": 0.0714
+        },
+        "identical_across_runs": true,
+        "median_init_ms": 909.3,
+        "median_recognize_ms": 504.6
       },
       "cleanup": {
         "fn": "formatCodeMode -> cleanOCRText",
         "source": "src/format.js",
-        "single_run_ms": 2.8884,
-        "median_200_ms": 0.0569,
+        "median_200_ms": 0.0458,
         "before_metrics": {
           "exact_match": true,
           "char_edits": 0,
@@ -190,6 +325,18 @@
           "wer": 0
         },
         "after_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 98,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 14,
+          "wer": 0
+        },
+        "cer_delta": 0,
+        "wer_delta": 0,
+        "f4e25f3_output_text": "def (alcSum()ata[is t): Base = 0 for Item in )ata[is t: Base+= Item return Base",
+        "f4e25f3_after_metrics": {
           "exact_match": false,
           "char_edits": 28,
           "ref_chars": 98,
@@ -197,9 +344,37 @@
           "word_edits": 5,
           "ref_words": 14,
           "wer": 0.3571
+        }
+      },
+      "end_to_end": {
+        "output_text": "def CalcSum(DataList):\nBase = 0\nfor Item in DataList:\nBase += Item\nreturn Base",
+        "recognized_only_metrics": {
+          "exact_match": false,
+          "char_edits": 21,
+          "ref_chars": 98,
+          "cer": 0.2143,
+          "word_edits": 1,
+          "ref_words": 14,
+          "wer": 0.0714
         },
-        "cer_delta": 0.2857,
-        "wer_delta": 0.3571
+        "metrics": {
+          "exact_match": false,
+          "char_edits": 20,
+          "ref_chars": 98,
+          "cer": 0.2041,
+          "word_edits": 0,
+          "ref_words": 14,
+          "wer": 0
+        },
+        "f4e25f3_metrics": {
+          "exact_match": false,
+          "char_edits": 28,
+          "ref_chars": 98,
+          "cer": 0.2857,
+          "word_edits": 5,
+          "ref_words": 14,
+          "wer": 0.3571
+        }
       }
     },
     {
@@ -210,26 +385,43 @@
       "input_kind": "synthetic-noisy-transcript",
       "description": "Authored noisy transcript (not real Tesseract output) with @, ©, tota1, and tight operators to test cleanup fixes.",
       "target_text": "total = 0\nif total == 0:\n    return \"OK\"",
+      "rendered_text": "tota1 = @\nif tota1==©:\n    return \"OK\"",
       "cleanup_input_text": "tota1 = @\nif tota1==©:\n    return \"OK\"",
-      "cleanup_output_text": "total = 0 if total == 0: return\"OK\"",
+      "cleanup_output_text": "total = 0\nif total==0:\n    return \"OK\"",
       "image": {
         "width": 840,
         "height": 260,
         "bytes": 10880,
         "sha256": "00acb74d989e447625a00a987eda6e673d4624b8694f17981b959f1f7e3361d7"
       },
-      "extraction": {
-        "status": "blocked",
-        "reason": "eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.",
-        "output_text": null,
-        "metrics": null,
-        "duration_ms": null
+      "recognition": {
+        "output_text": "total = @\nif total==0:\nreturn \"OK\"",
+        "metrics": {
+          "exact_match": false,
+          "char_edits": 7,
+          "ref_chars": 38,
+          "cer": 0.1842,
+          "word_edits": 2,
+          "ref_words": 7,
+          "wer": 0.2857
+        },
+        "metrics_ignoring_indentation": {
+          "exact_match": false,
+          "char_edits": 3,
+          "ref_chars": 34,
+          "cer": 0.0882,
+          "word_edits": 2,
+          "ref_words": 7,
+          "wer": 0.2857
+        },
+        "identical_across_runs": true,
+        "median_init_ms": 905,
+        "median_recognize_ms": 338.3
       },
       "cleanup": {
         "fn": "formatCodeMode -> cleanOCRText",
         "source": "src/format.js",
-        "single_run_ms": 0.1028,
-        "median_200_ms": 0.0243,
+        "median_200_ms": 0.031,
         "before_metrics": {
           "exact_match": false,
           "char_edits": 6,
@@ -241,15 +433,55 @@
         },
         "after_metrics": {
           "exact_match": false,
+          "char_edits": 2,
+          "ref_chars": 40,
+          "cer": 0.05,
+          "word_edits": 3,
+          "ref_words": 9,
+          "wer": 0.3333
+        },
+        "cer_delta": -0.1,
+        "wer_delta": -0.2223,
+        "f4e25f3_output_text": "total = 0 if total == 0: return\"OK\"",
+        "f4e25f3_after_metrics": {
+          "exact_match": false,
           "char_edits": 6,
           "ref_chars": 40,
           "cer": 0.15,
           "word_edits": 2,
           "ref_words": 9,
           "wer": 0.2222
+        }
+      },
+      "end_to_end": {
+        "output_text": "total = 0\nif total==0:\nreturn \"OK\"",
+        "recognized_only_metrics": {
+          "exact_match": false,
+          "char_edits": 7,
+          "ref_chars": 40,
+          "cer": 0.175,
+          "word_edits": 4,
+          "ref_words": 9,
+          "wer": 0.4444
         },
-        "cer_delta": 0,
-        "wer_delta": -0.3334
+        "metrics": {
+          "exact_match": false,
+          "char_edits": 6,
+          "ref_chars": 40,
+          "cer": 0.15,
+          "word_edits": 3,
+          "ref_words": 9,
+          "wer": 0.3333
+        },
+        "f4e25f3_metrics": {
+          "exact_match": false,
+          "char_edits": 6,
+          "ref_chars": 40,
+          "cer": 0.15,
+          "word_edits": 2,
+          "ref_words": 9,
+          "wer": 0.2222
+        }
       }
     }
   ]
