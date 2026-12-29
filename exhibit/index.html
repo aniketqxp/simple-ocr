@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Browser OCR Exhibit — What / How / How-Well</title>
+    <style>
+      :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #fafafa;
+        --bg-tertiary: #f4f4f5;
+        --text-primary: #09090b;
+        --text-secondary: #52525b;
+        --text-tertiary: #71717a;
+        --border-primary: #e4e4e7;
+        --accent: #18181b;
+        --accent-fg: #fafafa;
+        --ok-bg: #f0fdf4;
+        --ok-fg: #166534;
+        --ok-border: #bbf7d0;
+        --warn-bg: #fffbeb;
+        --warn-fg: #92400e;
+        --warn-border: #fde68a;
+        --bad-bg: #fef2f2;
+        --bad-fg: #991b1b;
+        --bad-border: #fecaca;
+        --radius: 10px;
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      }
+
+      [data-theme="dark"] {
+        --bg-primary: #18181b;
+        --bg-secondary: #09090b;
+        --bg-tertiary: #27272a;
+        --text-primary: #fafafa;
+        --text-secondary: #a1a1aa;
+        --text-tertiary: #71717a;
+        --border-primary: #27272a;
+        --accent: #fafafa;
+        --accent-fg: #09090b;
+        --ok-bg: #052e16;
+        --ok-fg: #86efac;
+        --ok-border: #14532d;
+        --warn-bg: #451a03;
+        --warn-fg: #fcd34d;
+        --warn-border: #78350f;
+        --bad-bg: #450a0a;
+        --bad-fg: #fca5a5;
+        --bad-border: #7f1d1d;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-primary);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: var(--accent);
+        color: var(--accent-fg);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 16px;
+      }
+      h1 { font-size: 18px; margin: 0; letter-spacing: -0.02em; }
+      .sub { font-size: 12px; color: var(--text-tertiary); }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid var(--border-primary);
+        background: var(--bg-primary);
+        color: var(--text-secondary);
+      }
+      .pill.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-border); }
+      .pill.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-border); }
+      .pill.bad { background: var(--bad-bg); color: var(--bad-fg); border-color: var(--bad-border); }
+      button.toggle-btn {
+        border: 1px solid var(--border-primary);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button.toggle-btn:hover { background: var(--bg-tertiary); }
+      section {
+        margin-top: 24px;
+        background: var(--bg-primary);
+        border: 1px solid var(--border-primary);
+        border-radius: var(--radius);
+        padding: 20px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-tertiary);
+      }
+      h3 { margin: 0 0 6px; font-size: 15px; }
+      p { margin: 6px 0; font-size: 14px; color: var(--text-secondary); }
+      code, pre {
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+      code {
+        background: var(--bg-tertiary);
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+      }
+      pre {
+        margin: 6px 0 0;
+        padding: 10px 12px;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--text-primary);
+      }
+      .callout {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--warn-border);
+        background: var(--warn-bg);
+        color: var(--warn-fg);
+        font-size: 13px;
+      }
+      .callout strong { color: inherit; }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      @media (max-width: 760px) {
+        .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      }
+      .card {
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        padding: 12px;
+        background: var(--bg-secondary);
+      }
+      .card .label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-tertiary);
+        margin-bottom: 4px;
+      }
+      .table-wrap { overflow-x: auto; margin-top: 12px; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th, td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border-primary);
+        vertical-align: top;
+      }
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-tertiary);
+        font-weight: 600;
+      }
+      .num { font-family: var(--font-mono); white-space: nowrap; }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .tab {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-primary);
+        background: var(--bg-secondary);
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tab.active {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--accent);
+      }
+      .fixture-img {
+        width: 100%;
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        background: #ffffff;
+        display: block;
+      }
+      .metric-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 92px;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-primary);
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        resize: vertical;
+      }
+      .sandbox-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .footer-note {
+        margin-top: 18px;
+        font-size: 12px;
+        color: var(--text-tertiary);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="logo">O</div>
+          <div>
+            <h1>Browser OCR Exhibit</h1>
+            <div class="sub">Private what / how / how-well record · Zero external requests</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="pill warn" id="engineStatusPill">OCR Extraction: Blocked Offline</span>
+          <button class="toggle-btn" id="themeToggle" type="button">Dark mode</button>
+        </div>
+      </header>
+
+      <section>
+        <h2>What</h2>
+        <h3>Client-side image-to-text app with two post-processing modes</h3>
+        <p>
+          The existing Vite + vanilla JS app (<code>index.html</code>, <code>src/app.js</code>, <code>src/ocr.js</code>,
+          <code>src/format.js</code>, <code>src/llm.js</code>) reads user images in the browser, runs
+          <code>tesseract.js</code> (<code>eng</code>), and passes recognized text through either
+          <code>formatTextMode</code> (line cleanup &amp; <code>O </code> multiple-choice re-labeling) or
+          <code>formatCodeMode</code> (<code>cleanOCRText</code> regex substitutions). An optional Hugging Face API
+          call exists in <code>src/llm.js</code> only when <code>VITE_HF_API_TOKEN</code> is set.
+        </p>
+        <div class="callout">
+          <strong>Offline blocker — app preserved, no OCR output invented:</strong>
+          <code>tesseract.js</code> 4.1.4 and <code>tesseract.js-core</code> 4.0.4 WASM exist in the parent repo's
+          <code>node_modules</code>, but <code>eng.traineddata(.gz)</code> is <strong>not present locally</strong> and
+          this worktree has no <code>node_modules</code>. Per scope rules, no CDN model download or external API call
+          was performed. Stage 1 (Tesseract recognition) is explicitly marked <strong>Blocked</strong>; Stage 2
+          (deterministic <code>src/format.js</code> cleanup) is measured directly on 4 authored synthetic fixtures.
+        </div>
+      </section>
+
+      <section>
+        <h2>How — Pipeline &amp; Network Boundary</h2>
+        <div class="grid-3">
+          <div class="card">
+            <div class="label">1. User Image Bytes</div>
+            <span class="pill ok">Stays Local</span>
+            <p style="font-size:13px;margin-top:8px;">
+              <code>FileReader.readAsDataURL(file)</code> in <code>src/app.js</code> keeps images in memory and passes
+              the data URL to <code>Tesseract.recognize()</code> in <code>src/ocr.js</code>. No source file uploads
+              user image bytes.
+            </p>
+          </div>
+          <div class="card">
+            <div class="label">2. Model &amp; Runtime Assets</div>
+            <span class="pill warn">CDN By Default</span>
+            <p style="font-size:13px;margin-top:8px;">
+              <code>src/ocr.js</code> does not override <code>workerPath</code>, <code>corePath</code>, or
+              <code>langPath</code>. By default, <code>tesseract.js</code> fetches worker/core from
+              <code>cdn.jsdelivr.net</code> and <code>eng.traineddata.gz</code> from
+              <code>tessdata.projectnaptha.com</code> (not document uploads).
+            </p>
+          </div>
+          <div class="card">
+            <div class="label">3. Optional Text LLM</div>
+            <span class="pill">Off Unless Token Set</span>
+            <p style="font-size:13px;margin-top:8px;">
+              <code>src/llm.js</code> posts recognized <em>text</em> (not image bytes) to
+              <code>router.huggingface.co/v1/chat/completions</code> only when <code>VITE_HF_API_TOKEN</code> is set.
+              <code>src/styles/base.css</code> also imports Google Fonts.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>How Well — Extraction vs. Cleanup (Synthetic Fixture Set)</h2>
+        <p>
+          Small authored synthetic PNG fixture set (<code>exhibit/fixtures/</code>, generated by Pillow, zero private
+          images). Metrics compare against known target text using Levenshtein CER/WER.
+          <strong>Do not claim generalization</strong> to scans, handwriting, screenshots, or arbitrary code.
+        </p>
+
+        <div class="table-wrap">
+          <table id="summaryTable">
+            <thead>
+              <tr>
+                <th>Fixture</th>
+                <th>Mode</th>
+                <th>Stage 1: OCR Extraction</th>
+                <th>Stage 2: Before CER / WER</th>
+                <th>Stage 2: After CER / WER</th>
+                <th>CER Δ</th>
+                <th>Median Time</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+
+        <div class="tabs" id="fixtureTabs" role="tablist" aria-label="Synthetic fixtures"></div>
+
+        <div id="fixtureDetail" style="margin-top:14px;"></div>
+      </section>
+
+      <section>
+        <h2>Interactive Stage 2 Check (Live <code>src/format.js</code>)</h2>
+        <p>
+          Runs the actual local <code>formatTextMode</code> / <code>formatCodeMode</code> module imported from
+          <code>../src/format.js</code> directly in this browser tab. Changing text or mode updates the live output
+          and CER/WER against the selected fixture's target text.
+        </p>
+        <div class="sandbox-bar">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="sub">Mode:</span>
+            <button class="tab active" id="sandboxTextBtn" type="button">Text</button>
+            <button class="tab" id="sandboxCodeBtn" type="button">Code</button>
+          </div>
+          <span class="pill" id="sandboxMetrics">CER — · WER —</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="sub" style="margin-bottom:4px;">Input text (synthetic transcript or custom)</div>
+            <textarea id="sandboxInput" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div class="sub" style="margin-bottom:4px;">Actual <code>src/format.js</code> output</div>
+            <pre id="sandboxOutput" style="min-height:92px;margin-top:0;"></pre>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer-note" id="footerMeta">
+        Loading exhibit/results.json…
+      </div>
+    </div>
+
+    <script type="module">
+      import { formatTextMode, formatCodeMode } from '../src/format.js';
+
+      function levenshtein(a, b) {
+        const m = a.length;
+        const n = b.length;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i += 1) dp[i][0] = i;
+        for (let j = 0; j <= n; j += 1) dp[0][j] = j;
+        for (let i = 1; i <= m; i += 1) {
+          for (let j = 1; j <= n; j += 1) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[m][n];
+      }
+
+      function computeMetrics(ref, hyp) {
+        const rWords = ref.trim().split(/\s+/).filter(Boolean);
+        const hWords = hyp.trim().split(/\s+/).filter(Boolean);
+        const cer = ref.length ? levenshtein(ref, hyp) / ref.length : (hyp.length ? 1 : 0);
+        const wer = rWords.length ? levenshtein(rWords, hWords) / rWords.length : (hWords.length ? 1 : 0);
+        return { cer, wer };
+      }
+
+      function fmtNum(v) {
+        return `${(v * 100).toFixed(1)}%`;
+      }
+
+      function fmtDelta(v) {
+        if (v === 0) return '0.0%';
+        const sign = v > 0 ? '+' : '';
+        return `${sign}${(v * 100).toFixed(1)}%`;
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      let data = null;
+      let activeId = null;
+      let sandboxMode = 'text';
+
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle.addEventListener('click', () => {
+        const next = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.body.setAttribute('data-theme', next);
+        themeToggle.textContent = next === 'light' ? 'Dark mode' : 'Light mode';
+      });
+
+      const sandboxInput = document.getElementById('sandboxInput');
+      const sandboxOutput = document.getElementById('sandboxOutput');
+      const sandboxMetrics = document.getElementById('sandboxMetrics');
+      const sandboxTextBtn = document.getElementById('sandboxTextBtn');
+      const sandboxCodeBtn = document.getElementById('sandboxCodeBtn');
+
+      function runSandbox() {
+        const input = sandboxInput.value;
+        const t0 = performance.now();
+        const out = sandboxMode === 'code' ? formatCodeMode(input) : formatTextMode(input);
+        const ms = performance.now() - t0;
+        sandboxOutput.textContent = out;
+
+        const fixture = data?.fixtures.find((f) => f.id === activeId);
+        if (fixture) {
+          const m = computeMetrics(fixture.target_text, out);
+          sandboxMetrics.textContent = `CER ${fmtNum(m.cer)} · WER ${fmtNum(m.wer)} · ${ms.toFixed(2)} ms`;
+        } else {
+          sandboxMetrics.textContent = `${ms.toFixed(2)} ms`;
+        }
+      }
+
+      sandboxTextBtn.addEventListener('click', () => {
+        sandboxMode = 'text';
+        sandboxTextBtn.classList.add('active');
+        sandboxCodeBtn.classList.remove('active');
+        runSandbox();
+      });
+
+      sandboxCodeBtn.addEventListener('click', () => {
+        sandboxMode = 'code';
+        sandboxCodeBtn.classList.add('active');
+        sandboxTextBtn.classList.remove('active');
+        runSandbox();
+      });
+
+      sandboxInput.addEventListener('input', runSandbox);
+
+      function renderDetail(fixture) {
+        activeId = fixture.id;
+        document.querySelectorAll('#fixtureTabs .tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.id === fixture.id);
+        });
+
+        const d = fixture.cleanup.cer_delta;
+        const deltaClass = d < 0 ? 'ok' : (d > 0 ? 'bad' : '');
+        const detail = document.getElementById('fixtureDetail');
+        detail.innerHTML = `
+          <div class="grid-2">
+            <div>
+              <img class="fixture-img" src="./fixtures/${encodeURIComponent(fixture.filename)}" alt="${escapeHtml(fixture.title)}" />
+              <div class="sub" style="margin-top:6px;">
+                <code>${escapeHtml(fixture.filename)}</code> · ${fixture.image.width}×${fixture.image.height} ·
+                ${fixture.image.bytes.toLocaleString()} B · sha256 <code>${fixture.image.sha256.slice(0, 12)}…</code>
+              </div>
+            </div>
+            <div class="card">
+              <div class="label">${escapeHtml(fixture.title)} · mode=${escapeHtml(fixture.mode)}</div>
+              <p style="font-size:13px;">${escapeHtml(fixture.description)}</p>
+              <div class="metric-row">
+                <span class="pill warn">Extraction: Blocked (no eng.traineddata)</span>
+                <span class="pill ${deltaClass}">Cleanup CER ${fmtNum(fixture.cleanup.before_metrics.cer)} → ${fmtNum(fixture.cleanup.after_metrics.cer)} (${fmtDelta(d)})</span>
+                <span class="pill">${fixture.cleanup.median_200_ms.toFixed(4)} ms median</span>
+              </div>
+              <div class="sub" style="margin-top:10px;">Input kind: <code>${escapeHtml(fixture.input_kind)}</code> (not real Tesseract output)</div>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="card">
+              <div class="label">Target Text (Ground Truth)</div>
+              <pre>${escapeHtml(fixture.target_text)}</pre>
+            </div>
+            <div class="card">
+              <div class="label">Stage 1 · OCR Extraction</div>
+              <pre>BLOCKED: ${escapeHtml(fixture.extraction.reason)}</pre>
+            </div>
+            <div class="card">
+              <div class="label">Stage 2 · ${escapeHtml(fixture.cleanup.fn)}</div>
+              <pre>${escapeHtml(fixture.cleanup_output_text)}</pre>
+            </div>
+          </div>
+        `;
+
+        sandboxMode = fixture.mode;
+        sandboxTextBtn.classList.toggle('active', sandboxMode === 'text');
+        sandboxCodeBtn.classList.toggle('active', sandboxMode === 'code');
+        sandboxInput.value = fixture.cleanup_input_text;
+        runSandbox();
+      }
+
+      async function boot() {
+        const res = await fetch('./results.json');
+        data = await res.json();
+
+        const tbody = document.getElementById('summaryBody');
+        tbody.innerHTML = data.fixtures.map((f) => {
+          const dc = f.cleanup.cer_delta < 0 ? 'ok' : (f.cleanup.cer_delta > 0 ? 'bad' : '');
+          return `
+            <tr>
+              <td><strong>${escapeHtml(f.title)}</strong><div class="sub"><code>${escapeHtml(f.id)}</code></div></td>
+              <td><code>${escapeHtml(f.mode)}</code></td>
+              <td><span class="pill warn">Blocked</span></td>
+              <td class="num">${fmtNum(f.cleanup.before_metrics.cer)} / ${fmtNum(f.cleanup.before_metrics.wer)}</td>
+              <td class="num">${fmtNum(f.cleanup.after_metrics.cer)} / ${fmtNum(f.cleanup.after_metrics.wer)}</td>
+              <td class="num"><span class="pill ${dc}">${fmtDelta(f.cleanup.cer_delta)}</span></td>
+              <td class="num">${f.cleanup.median_200_ms.toFixed(4)} ms</td>
+            </tr>
+          `;
+        }).join('');
+
+        const tabs = document.getElementById('fixtureTabs');
+        tabs.innerHTML = data.fixtures.map((f) => (
+          `<button class="tab" type="button" role="tab" data-id="${escapeHtml(f.id)}">${escapeHtml(f.id)}</button>`
+        )).join('');
+        tabs.querySelectorAll('.tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = data.fixtures.find((f) => f.id === btn.dataset.id);
+            if (found) renderDetail(found);
+          });
+        });
+
+        renderDetail(data.fixtures[2] || data.fixtures[0]);
+        document.getElementById('footerMeta').textContent =
+          `Generated ${data.generated_at} · Node ${data.node_version} · Existing OCR app files untouched · No external requests`;
+      }
+
+      boot().catch((err) => {
+        document.getElementById('footerMeta').textContent = `Failed to load exhibit/results.json: ${err.message}`;
+      });
+    </script>
+  </body>
+</html>
