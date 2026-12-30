@@ -267,6 +267,82 @@
         flex-wrap: wrap;
         margin-top: 10px;
       }
+      .pill.info { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+      [data-theme="dark"] .pill.info { background: #172554; color: #93c5fd; border-color: #1e3a8a; }
+      .seg-toggle {
+        display: inline-flex;
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--bg-secondary);
+      }
+      .seg-toggle button {
+        border: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        padding: 5px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .seg-toggle button + button { border-left: 1px solid var(--border-primary); }
+      .seg-toggle button.active {
+        background: var(--accent);
+        color: var(--accent-fg);
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      @media (max-width: 760px) { .stat-grid { grid-template-columns: 1fr; } }
+      .stat {
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        padding: 12px;
+        background: var(--bg-secondary);
+      }
+      .stat .label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-tertiary);
+      }
+      .stat .val {
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+        margin-top: 4px;
+        color: var(--text-primary);
+      }
+      .stat .meta {
+        font-size: 11px;
+        color: var(--text-tertiary);
+        margin-top: 2px;
+        font-family: var(--font-mono);
+      }
+      .case-card {
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        padding: 12px;
+        background: var(--bg-secondary);
+        margin-top: 10px;
+      }
+      .case-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .case-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
       .footer-note {
         margin-top: 18px;
         font-size: 12px;
@@ -285,8 +361,9 @@
             <div class="sub">Private what / how / how-well record · Recognition runs locally</div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="pill ok" id="engineStatusPill">Local Tesseract: measured</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill warn" id="engineStatusPill">Recognition: cached c73a292</span>
+          <span class="pill ok">Cleanup: f8aa736</span>
           <button class="toggle-btn" id="themeToggle" type="button">Dark mode</button>
         </div>
       </header>
@@ -299,13 +376,19 @@
           <code>src/format.js</code>) reads user images in the browser, runs
           <code>tesseract.js</code> (<code>eng</code>), and passes recognized text through either
           <code>formatTextMode</code> (<code>O </code> multiple-choice re-labeling) or
-          <code>formatCodeMode</code> (<code>cleanOCRText</code>, narrow repairs outside strings and comments). The optional Hugging Face
-          text upload that existed before has been removed.
+          <code>formatCodeMode</code> (<code>cleanOCRText</code>, conservative repairs outside strings and comments).
+          At commit <code>f8aa736</code>, conservative code cleanup adds <code>@</code>/<code>©</code> &rarr; <code>0</code>
+          before boolean keyword operators (<code>and</code>/<code>or</code>/<code>is</code>/<code>in</code>/<code>not</code>)
+          and fullwidth ASCII operator/punctuation normalization outside strings and comments, while keeping decorators,
+          <code>@</code> matrix multiplication, compact operators, strings, comments, blank lines, CRLF, and indentation intact.
+          The optional Hugging Face text upload that existed before has been removed.
         </p>
         <div class="callout">
-          <strong>Small set, easy images:</strong> every number here comes from four authored synthetic PNGs rendered
-          in clean system fonts. They show that the pipeline runs and where it fails on these inputs. They do not
-          estimate accuracy on scans, photos, handwriting or real screenshots.
+          <strong>Small set, synthetic inputs:</strong> actual recognition numbers come from four authored synthetic PNGs
+          rendered in clean system fonts and cached from commit <code>c73a292</code> (missing <code>public/ocr</code> and
+          <code>node_modules</code> prevent re-running Tesseract in this offline worktree). The 10-case challenge below
+          contains authored text/code transcripts only, with <strong>no Tesseract runs</strong>. Neither set estimates
+          accuracy on scans, photos, handwriting, or real screenshots.
         </div>
       </section>
 
@@ -338,10 +421,14 @@
       </section>
 
       <section>
-        <h2>How Well — Actual Recognition</h2>
+        <h2>How Well — Actual Recognition (Cached from <code>c73a292</code>)</h2>
         <p>
-          Real Tesseract runs in Chromium. Truth is the text <em>drawn in each image</em>; the badge and frame are
-          cropped off first. Times are medians of <span id="runCount">–</span> cold-worker runs on one machine.
+          Real Tesseract runs captured earlier in Chromium and stored in <code>exhibit/recognition.json</code>
+          (<strong>not re-run</strong> here because <code>public/ocr</code> model assets and <code>node_modules</code> are absent).
+          Truth is the text <em>drawn in each image</em>; the badge and frame are cropped off first.
+          Times are medians of <span id="runCount">–</span> cold-worker runs on one machine.
+          Comparing <strong>CER / WER</strong> against <strong>CER ignoring indentation</strong> isolates whitespace
+          dropped by Tesseract itself.
         </p>
         <div class="table-wrap">
           <table>
@@ -354,11 +441,12 @@
       </section>
 
       <section>
-        <h2>How Well — Cleanup and End to End (CER / WER)</h2>
+        <h2>How Well — 4 Synthetic Fixtures: Cleanup Only vs End to End (CER / WER)</h2>
         <p>
-          <strong>Cleanup only</strong> runs on the authored transcripts, not on Tesseract output.
-          <strong>End to end</strong> runs cleanup on the real recognized text. Both compare against the intended
-          text, and both show the earlier cleaner (commit <code>f4e25f3</code>) on the same input.
+          <strong>Cleanup only</strong> runs on the authored transcripts (cached text, no Tesseract).
+          <strong>End to end</strong> runs cleanup on the cached recognized text from <code>c73a292</code>.
+          Both compare against the intended text and show earlier commit <code>f4e25f3</code> on the same input.
+          On these 4 fixtures, <code>f8aa736</code> produces the same output as <code>c73a292</code>.
         </p>
         <div class="table-wrap">
           <table>
@@ -373,25 +461,71 @@
           and it cannot restore indentation that Tesseract dropped.
         </p>
 
-        <div class="tabs" id="fixtureTabs" role="tablist" aria-label="Synthetic fixtures"></div>
+        <div class="sandbox-bar">
+          <div class="tabs" id="fixtureTabs" role="tablist" aria-label="Synthetic fixtures" style="margin-top:0;"></div>
+          <div class="seg-toggle" role="group" aria-label="Fixture output view">
+            <button type="button" id="fixtureViewNoisy">Noisy (before cleanup)</button>
+            <button type="button" id="fixtureViewClean" class="active">Clean (f8aa736)</button>
+          </div>
+        </div>
 
         <div id="fixtureDetail" style="margin-top:14px;"></div>
+      </section>
+
+      <section>
+        <h2>How Well — Authored 10-Case Challenge (Cached-Text Cleanup Only)</h2>
+        <div class="callout">
+          <strong>Not recognition metrics:</strong> pure authored text/code inputs evaluated directly against
+          <code>src/format.js</code> (no Tesseract runs, no images, no private text). Paired comparison loads exact
+          <code>c73a292:src/format.js</code> vs current <code>f8aa736</code> from <code>exhibit/evaluation-results.json</code>.
+          Do not treat as independent generalization.
+        </div>
+
+        <div class="stat-grid" id="challengeSummary"></div>
+
+        <div class="sandbox-bar" style="margin-top:14px;">
+          <div class="tabs" id="challengeFilterTabs" role="tablist" aria-label="Challenge categories" style="margin-top:0;"></div>
+          <div class="seg-toggle" role="group" aria-label="Challenge noisy or clean output">
+            <button type="button" id="challengeViewNoisy">Noisy input</button>
+            <button type="button" id="challengeViewClean" class="active">Clean output (f8aa736)</button>
+          </div>
+        </div>
+
+        <div id="challengeLimitations" class="card" style="margin-top:12px;">
+          <div class="label">Untouched / Ambiguous &amp; Indentation Limitations</div>
+          <p style="font-size:13px;margin-top:4px;">
+            Conservative cleanup intentionally leaves ambiguous patterns untouched rather than guessing:
+            <code>adv-glued-option-label</code> (<code>OFirst</code>/<code>OSecond</code>/<code>OThird</code>) stays verbatim,
+            <code>adv-lost-indentation</code> repairs only unambiguous <code>@ &rarr; 0</code> and does <em>not</em> invent missing indentation (CER 29.27%, WER 0.00%),
+            <code>adv-mcq-double-spaced</code> keeps blank lines between options (CER 2.78%, WER 0.00%),
+            and <code>adv-prose-leading-o</code> documents a known false positive where two poetic lines starting with <code>O </code> trigger the MCQ heuristic (CER 7.84%, WER 22.22%).
+          </p>
+        </div>
+
+        <div id="challengeList"></div>
       </section>
 
       <section>
         <h2>Interactive Stage 2 Check (Live <code>src/format.js</code>)</h2>
         <p>
           Runs the actual local <code>formatTextMode</code> / <code>formatCodeMode</code> module imported from
-          <code>../src/format.js</code> directly in this browser tab. Changing text or mode updates the live output
-          and CER/WER against the selected fixture's target text.
+          <code>../src/format.js</code> directly in this browser tab. Select any fixture or challenge case above
+          (or click <strong>Load in sandbox</strong>) to compare raw input against live cleaned output.
         </p>
         <div class="sandbox-bar">
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="sub">Mode:</span>
             <button class="tab active" id="sandboxTextBtn" type="button">Text</button>
             <button class="tab" id="sandboxCodeBtn" type="button">Code</button>
+            <span class="pill" id="sandboxTargetLabel">Target: —</span>
           </div>
-          <span class="pill" id="sandboxMetrics">CER — · WER —</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="seg-toggle" role="group" aria-label="Sandbox output preview">
+              <button type="button" id="sandboxShowNoisy">Noisy</button>
+              <button type="button" id="sandboxShowClean" class="active">Clean</button>
+            </div>
+            <span class="pill" id="sandboxMetrics">CER — · WER —</span>
+          </div>
         </div>
         <div class="grid-2">
           <div>
@@ -399,7 +533,7 @@
             <textarea id="sandboxInput" spellcheck="false"></textarea>
           </div>
           <div>
-            <div class="sub" style="margin-bottom:4px;">Actual <code>src/format.js</code> output</div>
+            <div class="sub" style="margin-bottom:4px;" id="sandboxOutputLabel">Actual <code>src/format.js</code> output</div>
             <pre id="sandboxOutput" style="min-height:92px;margin-top:0;"></pre>
           </div>
         </div>
@@ -437,13 +571,7 @@
       }
 
       function fmtNum(v) {
-        return `${(v * 100).toFixed(1)}%`;
-      }
-
-      function fmtDelta(v) {
-        if (v === 0) return '0.0%';
-        const sign = v > 0 ? '+' : '';
-        return `${sign}${(v * 100).toFixed(1)}%`;
+        return `${(v * 100).toFixed(2)}%`;
       }
 
       function escapeHtml(s) {
@@ -453,9 +581,20 @@
           .replace(/>/g, '&gt;');
       }
 
+      function runCleaner(mode, text) {
+        return mode === 'code' ? formatCodeMode(text) : formatTextMode(text);
+      }
+
       let data = null;
+      let challengeData = null;
+      let evalData = null;
       let activeId = null;
+      let fixtureViewMode = 'clean';
+      let challengeFilter = 'all';
+      let challengeViewMode = 'clean';
       let sandboxMode = 'text';
+      let sandboxViewMode = 'clean';
+      let sandboxTarget = null;
 
       const themeToggle = document.getElementById('themeToggle');
       themeToggle.addEventListener('click', () => {
@@ -466,23 +605,40 @@
 
       const sandboxInput = document.getElementById('sandboxInput');
       const sandboxOutput = document.getElementById('sandboxOutput');
+      const sandboxOutputLabel = document.getElementById('sandboxOutputLabel');
+      const sandboxTargetLabel = document.getElementById('sandboxTargetLabel');
       const sandboxMetrics = document.getElementById('sandboxMetrics');
       const sandboxTextBtn = document.getElementById('sandboxTextBtn');
       const sandboxCodeBtn = document.getElementById('sandboxCodeBtn');
+      const sandboxShowNoisy = document.getElementById('sandboxShowNoisy');
+      const sandboxShowClean = document.getElementById('sandboxShowClean');
+      const fixtureViewNoisy = document.getElementById('fixtureViewNoisy');
+      const fixtureViewClean = document.getElementById('fixtureViewClean');
+      const challengeViewNoisy = document.getElementById('challengeViewNoisy');
+      const challengeViewClean = document.getElementById('challengeViewClean');
 
       function runSandbox() {
         const input = sandboxInput.value;
         const t0 = performance.now();
-        const out = sandboxMode === 'code' ? formatCodeMode(input) : formatTextMode(input);
+        const cleaned = runCleaner(sandboxMode, input);
         const ms = performance.now() - t0;
-        sandboxOutput.textContent = out;
+        const shown = sandboxViewMode === 'noisy' ? input : cleaned;
+        sandboxOutput.textContent = shown;
+        sandboxOutputLabel.innerHTML = sandboxViewMode === 'noisy'
+          ? 'Noisy input (before <code>src/format.js</code>)'
+          : 'Actual <code>src/format.js</code> output (clean)';
+        sandboxShowNoisy.classList.toggle('active', sandboxViewMode === 'noisy');
+        sandboxShowClean.classList.toggle('active', sandboxViewMode === 'clean');
 
-        const fixture = data?.fixtures.find((f) => f.id === activeId);
-        if (fixture) {
-          const m = computeMetrics(fixture.target_text, out);
-          sandboxMetrics.textContent = `CER ${fmtNum(m.cer)} · WER ${fmtNum(m.wer)} · ${ms.toFixed(2)} ms`;
+        const unchanged = cleaned === input;
+        const statusTag = unchanged ? ' · untouched' : '';
+        if (sandboxTarget) {
+          const m = computeMetrics(sandboxTarget.text, shown);
+          sandboxTargetLabel.textContent = `Target: ${sandboxTarget.label}`;
+          sandboxMetrics.textContent = `CER ${fmtNum(m.cer)} · WER ${fmtNum(m.wer)} · ${ms.toFixed(2)} ms${statusTag}`;
         } else {
-          sandboxMetrics.textContent = `${ms.toFixed(2)} ms`;
+          sandboxTargetLabel.textContent = 'Target: —';
+          sandboxMetrics.textContent = `${ms.toFixed(2)} ms${statusTag}`;
         }
       }
 
@@ -500,6 +656,16 @@
         runSandbox();
       });
 
+      sandboxShowNoisy.addEventListener('click', () => {
+        sandboxViewMode = 'noisy';
+        runSandbox();
+      });
+
+      sandboxShowClean.addEventListener('click', () => {
+        sandboxViewMode = 'clean';
+        runSandbox();
+      });
+
       sandboxInput.addEventListener('input', runSandbox);
 
       function renderDetail(fixture) {
@@ -507,8 +673,18 @@
         document.querySelectorAll('#fixtureTabs .tab').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.id === fixture.id);
         });
+        fixtureViewNoisy.classList.toggle('active', fixtureViewMode === 'noisy');
+        fixtureViewClean.classList.toggle('active', fixtureViewMode === 'clean');
 
         const r = fixture.recognition;
+        const isNoisy = fixtureViewMode === 'noisy';
+        const displayLabel = isNoisy
+          ? 'Noisy (Tesseract Output, before cleanup)'
+          : `Clean (After ${fixture.cleanup.fn})`;
+        const displayText = isNoisy ? r.output_text : fixture.end_to_end.output_text;
+        const displayMetrics = isNoisy ? r.metrics : fixture.end_to_end.metrics;
+        const untouchedByCleaner = r.output_text === fixture.end_to_end.output_text;
+
         const detail = document.getElementById('fixtureDetail');
         detail.innerHTML = `
           <div class="grid-2">
@@ -523,38 +699,184 @@
               <div class="label">${escapeHtml(fixture.title)} · mode=${escapeHtml(fixture.mode)}</div>
               <p style="font-size:13px;">${escapeHtml(fixture.description)}</p>
               <div class="metric-row">
-                <span class="pill">Recognition CER ${fmtNum(r.metrics.cer)}</span>
+                <span class="pill">Cached recognition CER ${fmtNum(r.metrics.cer)}</span>
+                <span class="pill">Ignoring indent CER ${fmtNum(r.metrics_ignoring_indentation.cer)}</span>
                 <span class="pill">End to end CER ${fmtNum(fixture.end_to_end.metrics.cer)}</span>
                 <span class="pill">Identical across runs: ${r.identical_across_runs ? 'yes' : 'no'}</span>
+                ${untouchedByCleaner ? '<span class="pill info">Untouched by cleaner</span>' : ''}
               </div>
             </div>
           </div>
-          <div class="grid-3">
+          <div class="grid-2">
             <div class="card">
               <div class="label">Intended Text</div>
               <pre>${escapeHtml(fixture.target_text)}</pre>
             </div>
             <div class="card">
-              <div class="label">Tesseract Output (actual)</div>
-              <pre>${escapeHtml(r.output_text)}</pre>
-            </div>
-            <div class="card">
-              <div class="label">After ${escapeHtml(fixture.cleanup.fn)}</div>
-              <pre>${escapeHtml(fixture.end_to_end.output_text)}</pre>
+              <div class="label">${escapeHtml(displayLabel)} · CER ${fmtNum(displayMetrics.cer)} / WER ${fmtNum(displayMetrics.wer)}</div>
+              <pre>${escapeHtml(displayText)}</pre>
             </div>
           </div>
         `;
 
         sandboxMode = fixture.mode;
+        sandboxTarget = { label: fixture.id, text: fixture.target_text };
         sandboxTextBtn.classList.toggle('active', sandboxMode === 'text');
         sandboxCodeBtn.classList.toggle('active', sandboxMode === 'code');
         sandboxInput.value = fixture.cleanup_input_text;
         runSandbox();
       }
 
+      fixtureViewNoisy.addEventListener('click', () => {
+        fixtureViewMode = 'noisy';
+        const fixture = data?.fixtures.find((f) => f.id === activeId);
+        if (fixture) renderDetail(fixture);
+      });
+
+      fixtureViewClean.addEventListener('click', () => {
+        fixtureViewMode = 'clean';
+        const fixture = data?.fixtures.find((f) => f.id === activeId);
+        if (fixture) renderDetail(fixture);
+      });
+
+      function categoryPillClass(category) {
+        if (category === 'repair') return 'ok';
+        if (category === 'preserve') return 'info';
+        if (category === 'ambiguous-preserve' || category === 'unresolved-recognition' || category === 'known-tradeoff') return 'warn';
+        if (category === 'known-false-positive') return 'bad';
+        return '';
+      }
+
+      function renderChallenge() {
+        if (!challengeData || !evalData) return;
+
+        challengeViewNoisy.classList.toggle('active', challengeViewMode === 'noisy');
+        challengeViewClean.classList.toggle('active', challengeViewMode === 'clean');
+
+        const evalById = new Map(evalData.challenge_cases.map((r) => [r.id, r]));
+        const enriched = challengeData.cases.map((c) => {
+          const ev = evalById.get(c.id);
+          const cleaned = runCleaner(c.mode, c.input_text);
+          const untouched = cleaned === c.input_text;
+          return { ...c, ev, cleaned, untouched };
+        });
+
+        const ct = evalData.challenge_totals;
+        document.getElementById('challengeSummary').innerHTML = `
+          <div class="stat">
+            <div class="label">Raw Input (10 cases)</div>
+            <div class="val">${fmtNum(ct.raw.cer)} / ${fmtNum(ct.raw.wer)}</div>
+            <div class="meta">CER ${ct.raw.char_edits}/${ct.raw.ref_chars} · WER ${ct.raw.word_edits}/${ct.raw.ref_words}</div>
+          </div>
+          <div class="stat">
+            <div class="label">Baseline c73a292</div>
+            <div class="val">${fmtNum(ct.c73a292.cer)} / ${fmtNum(ct.c73a292.wer)}</div>
+            <div class="meta">CER ${ct.c73a292.char_edits}/${ct.c73a292.ref_chars} · WER ${ct.c73a292.word_edits}/${ct.c73a292.ref_words}</div>
+          </div>
+          <div class="stat">
+            <div class="label">Current f8aa736</div>
+            <div class="val">${fmtNum(ct.current.cer)} / ${fmtNum(ct.current.wer)}</div>
+            <div class="meta">CER 4.74%&rarr;3.56% (${ct.current.char_edits}/${ct.current.ref_chars}) · WER 6.60%&rarr;1.89% (${ct.current.word_edits}/${ct.current.ref_words})</div>
+          </div>
+        `;
+
+        const isLimit = (item) => ['ambiguous-preserve', 'known-false-positive', 'known-tradeoff', 'unresolved-recognition'].includes(item.category);
+        const filters = [
+          { id: 'all', label: `All (${enriched.length})`, pred: () => true },
+          { id: 'changed', label: `Changed vs c73a292 (${enriched.filter((x) => x.ev?.changed_from_c73a292).length})`, pred: (x) => Boolean(x.ev?.changed_from_c73a292) },
+          { id: 'untouched', label: `Untouched (${enriched.filter((x) => x.untouched).length})`, pred: (x) => x.untouched },
+          { id: 'limits', label: `Ambiguity & limits (${enriched.filter(isLimit).length})`, pred: isLimit },
+        ];
+
+        const filterTabs = document.getElementById('challengeFilterTabs');
+        filterTabs.innerHTML = filters.map((f) => (
+          `<button class="tab${challengeFilter === f.id ? ' active' : ''}" type="button" role="tab" data-filter="${escapeHtml(f.id)}">${escapeHtml(f.label)}</button>`
+        )).join('');
+        filterTabs.querySelectorAll('.tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            challengeFilter = btn.dataset.filter;
+            renderChallenge();
+          });
+        });
+
+        const activeFilter = filters.find((f) => f.id === challengeFilter) || filters[0];
+        const visible = enriched.filter(activeFilter.pred);
+        const isNoisy = challengeViewMode === 'noisy';
+
+        const list = document.getElementById('challengeList');
+        list.innerHTML = visible.map((item) => {
+          const ev = item.ev;
+          const shownText = isNoisy ? item.input_text : item.cleaned;
+          const shownMetrics = ev ? (isNoisy ? ev.raw : ev.current) : computeMetrics(item.target_text, shownText);
+          const pairLabel = ev
+            ? `c73a292 ${fmtNum(ev.c73a292.cer)}/${fmtNum(ev.c73a292.wer)} &rarr; now ${fmtNum(ev.current.cer)}/${fmtNum(ev.current.wer)}`
+            : '';
+
+          return `
+            <div class="case-card">
+              <div class="case-head">
+                <div>
+                  <strong><code>${escapeHtml(item.id)}</code></strong>
+                  <div class="sub" style="margin-top:2px;">${escapeHtml(item.description)}</div>
+                </div>
+                <div class="case-badges">
+                  <span class="pill ${categoryPillClass(item.category)}">${escapeHtml(item.category)}</span>
+                  <span class="pill"><code>${escapeHtml(item.mode)}</code></span>
+                  ${item.untouched ? '<span class="pill info">Untouched</span>' : ''}
+                  ${ev?.changed_from_c73a292 ? '<span class="pill ok">Changed vs c73a292</span>' : ''}
+                  <button class="toggle-btn load-case-btn" type="button" data-case-id="${escapeHtml(item.id)}">Load in sandbox</button>
+                </div>
+              </div>
+              <div class="metric-row">
+                <span class="pill">Showing: ${isNoisy ? 'noisy input' : 'clean output (f8aa736)'}</span>
+                <span class="pill num">CER ${fmtNum(shownMetrics.cer)} · WER ${fmtNum(shownMetrics.wer)}</span>
+                ${pairLabel ? `<span class="sub num">${pairLabel}</span>` : ''}
+              </div>
+              <div class="grid-2">
+                <div>
+                  <div class="sub">${isNoisy ? 'Noisy input (raw)' : 'Clean output (live src/format.js)'}</div>
+                  <pre>${escapeHtml(shownText)}</pre>
+                </div>
+                <div>
+                  <div class="sub">Intended target text</div>
+                  <pre>${escapeHtml(item.target_text)}</pre>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('.load-case-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = challengeData.cases.find((c) => c.id === btn.dataset.caseId);
+            if (!found) return;
+            sandboxMode = found.mode;
+            sandboxViewMode = challengeViewMode;
+            sandboxTarget = { label: found.id, text: found.target_text };
+            sandboxTextBtn.classList.toggle('active', sandboxMode === 'text');
+            sandboxCodeBtn.classList.toggle('active', sandboxMode === 'code');
+            sandboxInput.value = found.input_text;
+            runSandbox();
+            sandboxInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+      }
+
+      challengeViewNoisy.addEventListener('click', () => {
+        challengeViewMode = 'noisy';
+        renderChallenge();
+      });
+
+      challengeViewClean.addEventListener('click', () => {
+        challengeViewMode = 'clean';
+        renderChallenge();
+      });
+
       async function boot() {
         const res = await fetch('./results.json');
         data = await res.json();
+        challengeData = await (await fetch('./challenge-set.json')).json().catch(() => null);
+        evalData = await (await fetch('./evaluation-results.json')).json().catch(() => null);
 
         const pair = (m) => `${fmtNum(m.cer)} / ${fmtNum(m.wer)}`;
         const name = (f) => `<td><strong>${escapeHtml(f.title)}</strong><div class="sub"><code>${escapeHtml(f.id)}</code></div></td>`;
@@ -604,8 +926,9 @@
         });
 
         renderDetail(data.fixtures[2] || data.fixtures[0]);
+        renderChallenge();
         document.getElementById('footerMeta').textContent =
-          `Generated ${data.generated_at} · Node ${data.node_version} · ${data.engine}`;
+          `Recognition cached ${data.generated_at} (c73a292) · Cleanup & 10-case challenge from f8aa736 · Node ${data.node_version} · ${data.engine}`;
       }
 
       boot().catch((err) => {
