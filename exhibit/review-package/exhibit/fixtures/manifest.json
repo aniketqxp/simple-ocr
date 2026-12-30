@@ -1,0 +1,64 @@
+{
+  "generator": "exhibit/fixtures/generate_fixtures.py",
+  "authored_synthetic": true,
+  "private_images": false,
+  "note": "Small authored synthetic fixture set for demonstrating extraction vs cleanup separately; do not claim generalization.",
+  "fixtures": [
+    {
+      "id": "clean-prose",
+      "filename": "clean-prose.png",
+      "title": "Clean prose note",
+      "mode": "text",
+      "input_kind": "synthetic-ground-truth",
+      "description": "Short plain-English paragraph testing whether formatTextMode preserves clean prose verbatim.",
+      "target_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+      "cleanup_input_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+      "width": 840,
+      "height": 260,
+      "bytes": 21907,
+      "sha256": "38e819457d843ed6877c0700c02724f90dc90032a3c58d6de65cf429feb6d681"
+    },
+    {
+      "id": "mcq-options",
+      "filename": "mcq-options.png",
+      "title": "Multiple-choice prompt (O-prefix)",
+      "mode": "text",
+      "input_kind": "synthetic-ground-truth",
+      "description": "Question with 'O ' radio-bullet prefixes matching formatTextMode's optionPattern heuristic.",
+      "target_text": "Which stage runs remotely when no token is set?\nA. None of the recognition stages\nB. Hugging Face code cleanup\nC. Server-side image upload",
+      "cleanup_input_text": "Which stage runs remotely when no token is set?\nO None of the recognition stages\nO Hugging Face code cleanup\nO Server-side image upload",
+      "width": 840,
+      "height": 260,
+      "bytes": 24786,
+      "sha256": "827f1f8cea4c9abece57bec25e9ac730b43c60b7f0f6164c29574b483ff16212"
+    },
+    {
+      "id": "code-clean",
+      "filename": "code-clean.png",
+      "title": "Clean Python snippet (uppercase letters)",
+      "mode": "code",
+      "input_kind": "synthetic-ground-truth",
+      "description": "Clean code containing uppercase C, D, L, J, S, B, Z, I to expose aggressive character replacements in cleanOCRText.",
+      "target_text": "def CalcSum(DataList):\n    Base = 0\n    for Item in DataList:\n        Base += Item\n    return Base",
+      "cleanup_input_text": "def CalcSum(DataList):\n    Base = 0\n    for Item in DataList:\n        Base += Item\n    return Base",
+      "width": 840,
+      "height": 260,
+      "bytes": 18585,
+      "sha256": "56f049862d193a60c7447a089112b0c597c963ea08714868a05997fcd8225997"
+    },
+    {
+      "id": "code-noisy",
+      "filename": "code-noisy.png",
+      "title": "Synthetic noisy OCR code transcript",
+      "mode": "code",
+      "input_kind": "synthetic-noisy-transcript",
+      "description": "Authored noisy transcript (not real Tesseract output) with @, \u00a9, tota1, and tight operators to test cleanup fixes.",
+      "target_text": "total = 0\nif total == 0:\n    return \"OK\"",
+      "cleanup_input_text": "tota1 = @\nif tota1==\u00a9:\n    return \"OK\"",
+      "width": 840,
+      "height": 260,
+      "bytes": 10880,
+      "sha256": "00acb74d989e447625a00a987eda6e673d4624b8694f17981b959f1f7e3361d7"
+    }
+  ]
+}
