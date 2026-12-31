@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,"></head><body>
+<script type="module">
+import { recognizeImage } from './ocr.js';
+import { formatCodeMode, formatTextMode, trimOuterBlankLines } from './format.js';
+try {
+  const manifest = await (await fetch('../new/manifest.json')).json();
+  const rows = [];
+  for (const fixture of manifest.fixtures) {
+    const text = await recognizeImage(`../new/${fixture.file}`, fixture.file === '02_code.png');
+    const input = trimOuterBlankLines(text);
+    rows.push({file: fixture.file, raw: text, cleanup_input: input,
+      cleaned: (fixture.file === '02_code.png' ? formatCodeMode : formatTextMode)(input)});
+  }
+  window.benchResult = {userAgent: navigator.userAgent, rows};
+} catch (error) { window.benchResult = {error: String(error?.stack ?? error)}; }
+</script></body></html>
