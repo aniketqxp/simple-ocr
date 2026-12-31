@@ -1,6 +1,7 @@
 import { recognizeImage } from './ocr.js';
 import { formatTextMode, formatCodeMode, streamText } from './format.js';
 import { formatCodeWithLLM } from './llm.js';
+import { formatCodeWithLayout } from './layout.js';
 
 const state = {
   images: [],
@@ -12,6 +13,8 @@ const elements = {
   dropZone: document.getElementById('dropZone'),
   imagesPreview: document.getElementById('imagesPreview'),
   processBtn: document.getElementById('processBtn'),
+  layoutOption: document.getElementById('layoutOption'),
+  preserveCodeLayout: document.getElementById('preserveCodeLayout'),
   clearBtn: document.getElementById('clearBtn'),
   progressContainer: document.getElementById('progressContainer'),
   progressFill: document.getElementById('progressFill'),
@@ -42,6 +45,7 @@ function bindEvents() {
       document.querySelectorAll('.ocr-mode-btn').forEach((btn) => btn.classList.remove('active'));
       button.classList.add('active');
       state.currentOcrMode = button.getAttribute('data-mode');
+      elements.layoutOption.hidden = state.currentOcrMode !== 'code';
       if (state.currentOcrMode === 'code' && !isLLMEnabled && !hasShownAIWarning) {
         showToast('Code mode is running without AI formatting. Set VITE_HF_API_TOKEN in .env to enable it.', 'warning');
         hasShownAIWarning = true;
@@ -268,6 +272,7 @@ async function processImages() {
     return;
   }
 
+  const preserveLayout = state.currentOcrMode === 'code' && elements.preserveCodeLayout.checked;
   state.isProcessing = true;
   updateProcessButton();
   elements.progressContainer.style.display = 'block';
@@ -288,15 +293,17 @@ async function processImages() {
         await streamText('\n\n' + '='.repeat(50) + '\n\n', elements.outputText);
       }
 
-      const text = await recognizeImage(image.dataUrl, state.currentOcrMode === 'code', (progressValue) => {
+      const result = await recognizeImage(image.dataUrl, preserveLayout || state.currentOcrMode === 'code', (progressValue) => {
         const percent = Math.round(progressValue * 100);
         elements.progressText.innerHTML = `<span class="loading-spinner"></span>Processing image ${index + 1} of ${total} (${percent}%)...`;
-      });
+      }, preserveLayout);
 
       let formattedText = '';
 
-      if (state.currentOcrMode === 'code') {
-        const cleanedCode = formatCodeMode(text.trim());
+      if (preserveLayout) {
+        formattedText = formatCodeWithLayout(result.text, result.lines);
+      } else if (state.currentOcrMode === 'code') {
+        const cleanedCode = formatCodeMode(result.trim());
         if (isLLMEnabled) {
           elements.progressText.innerHTML = `<span class="loading-spinner"></span>Formatting code with AI...`;
 
@@ -315,7 +322,7 @@ async function processImages() {
           }
         }
       } else {
-        formattedText = formatTextMode(text.trim());
+        formattedText = formatTextMode(result.trim());
       }
 
       await streamText(formattedText + '\n', elements.outputText);

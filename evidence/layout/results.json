@@ -1,0 +1,99 @@
+{
+  "method": "Local static Tesseract.recognize through src/ocr.js; one run per image; only runtime asset paths supplied as options. Default and layout use the same recognition result.",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "asset_sha256": {
+    "worker.min.js": "c1c22bcc747e414ed95e12c99a2480740bfd6ba038836edc8f28df836825fdcf",
+    "core/tesseract-core.wasm.js": "c7309ce105c085c6afffc18090d29a271c4991526a179b0a78b61ee708f5a09d",
+    "core/tesseract-core-simd.wasm.js": "747cc0ffb4ba10a4ef2c6c82fca5c969742c26cb06c7607f8fd4d5f4a285ab6b",
+    "lang/eng.traineddata": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+  },
+  "external_http_requests": 0,
+  "rows": [
+    {
+      "file": "02_code.png",
+      "raw": "route_summary.py\ndef summarize_routes(routes):\ntotals = {}\nfor name, minutes in routes:\nif minutes <= @:\nraise ValueError(\"minutes must be positive”)\ntotals[name] = totals.get(name, @) + minutes\nreturn sorted(totals.items(), key=lambda item: item[1])\nsample = [(“north\", 12), (“east\", 8), (“north\", 5)]\nprint(summarize_routes(sample)) # [(\"east\", 8), (“north\", 17)]\n",
+      "default_output": "route_summary.py def summarize_routes(routes): totals = {} for name, min utes in routes: if min utes < = 0: rais e ValueError(\"minutes must be positive”)\ntotals[name] = totals.get(name, @) + minutes\nreturn sorted(totals.items(), key=lambda item: item[1])\nsample = [(“north\", 12), (\"east\", 8), (“north\", 5)] prin t(summarize_routes(sample)) # [(\"east\", 8), (\"nor th\", 17)]",
+      "frozen_cleanup": "route_summary.py\ndef summarize_routes(routes):\ntotals = {}\nfor name, minutes in routes:\nif minutes <= 0:\nraise ValueError(\"minutes must be positive\")\ntotals[name] = totals.get(name, 0) + minutes\nreturn sorted(totals.items(), key=lambda item: item[1])\nsample = [(\"north\", 12), (\"east\", 8), (\"north\", 5)]\nprint(summarize_routes(sample)) # [(\"east\", 8), (“north\", 17)]",
+      "layout": "route_summary.py\ndef summarize_routes(routes):\n    totals = {}\n    for name, minutes in routes:\n        if minutes <= 0:\n            raise ValueError(\"minutes must be positive\")\n        totals[name] = totals.get(name, 0) + minutes\n    return sorted(totals.items(), key=lambda item: item[1])\nsample = [(\"north\", 12), (\"east\", 8), (\"north\", 5)]\nprint(summarize_routes(sample)) # [(\"east\", 8), (“north\", 17)]",
+      "reference": "route_summary.py\n\ndef summarize_routes(routes):\n    totals = {}\n    for name, minutes in routes:\n        if minutes <= 0:\n            raise ValueError(\"minutes must be positive\")\n        totals[name] = totals.get(name, 0) + minutes\n    return sorted(totals.items(), key=lambda item: item[1])\n\nsample = [(\"north\", 12), (\"east\", 8), (\"north\", 5)]\nprint(summarize_routes(sample))  # [(\"east\", 8), (\"north\", 17)]",
+      "char_edits": {
+        "default_output": 55,
+        "frozen_cleanup": 44,
+        "layout": 4
+      },
+      "reference_chars": 408
+    },
+    {
+      "file": "nested.png",
+      "raw": "def collect(items):\nresult = []\nfor item in items:\nif item > 10:\nresult. append(item)\nresult.sort()\nreturn result\nprint(collect([12, 4, 19]))\n",
+      "default_output": "def collect(items): result = [] for item in items: if item > 10: result. append(item) result.sor t() return result prin t(collect([12, 4, 19]))",
+      "frozen_cleanup": "def collect(items):\nresult = []\nfor item in items:\nif item > 10:\nresult. append(item)\nresult.sort()\nreturn result\nprint(collect([12, 4, 19]))",
+      "layout": "def collect(items):\n    result = []\n    for item in items:\n        if item > 10:\n            result. append(item)\n        result.sort()\n    return result\nprint(collect([12, 4, 19]))",
+      "reference": "def collect(items):\n    result = []\n    for item in items:\n        if item > 10:\n            result.append(item)\n        result.sort()\n    return result\nprint(collect([12, 4, 19]))",
+      "char_edits": {
+        "default_output": 44,
+        "frozen_cleanup": 41,
+        "layout": 1
+      },
+      "reference_chars": 180
+    },
+    {
+      "file": "two-space.png",
+      "raw": "function total(values) {\nlet sum = @;\nfor (const value of values) {\nsum += value;\n}\nreturn sum;\n}\nconsole. log(total([1, 2]));\n",
+      "default_output": "function total(values) { let sum = 0; for (const value of values) { sum+= value; } return sum; } console. log(total([1, 2]));",
+      "frozen_cleanup": "function total(values) {\nlet sum = 0;\nfor (const value of values) {\nsum += value;\n}\nreturn sum;\n}\nconsole. log(total([1, 2]));",
+      "layout": "function total(values) {\n  let sum = 0;\n  for (const value of values) {\n    sum += value;\n  }\n  return sum;\n}\nconsole. log(total([1, 2]));",
+      "reference": "function total(values) {\n  let sum = 0;\n  for (const value of values) {\n    sum += value;\n  }\n  return sum;\n}\nconsole.log(total([1, 2]));",
+      "char_edits": {
+        "default_output": 16,
+        "frozen_cleanup": 13,
+        "layout": 1
+      },
+      "reference_chars": 137
+    },
+    {
+      "file": "alignment.png",
+      "raw": "query = build_query(\nsource=\"notes\",\ncolumns=[\"id\", \"name\"],\nlimit=20,\n\n)\n\nprint (query)\n",
+      "default_output": "query = build_query( source=\"notes\", columns=[\"id\",\"name\"], limit=20, ) prin t (query)",
+      "frozen_cleanup": "query = build_query(\nsource=\"notes\",\ncolumns=[\"id\", \"name\"],\nlimit=20,\n\n)\n\nprint (query)",
+      "layout": "query = build_query(\n    source=\"notes\",\n    columns=[\"id\", \"name\"],\n    limit=20,\n\n)\n\nprint (query)",
+      "reference": "query = build_query(\n    source=\"notes\",\n    columns=[\"id\", \"name\"],\n    limit=20,\n)\nprint(query)",
+      "char_edits": {
+        "default_output": 17,
+        "frozen_cleanup": 15,
+        "layout": 3
+      },
+      "reference_chars": 97
+    },
+    {
+      "file": "01_prose.png",
+      "raw": "The quiet work of mapping a city\nFIELD NOTES / 18 APRIL 2026\n\nAt dawn, the survey team followed the river east, recording\n\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\n\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\n\nThe answer, they agreed, starts with listening carefully.\n",
+      "default_output": "The quiet work of mapping a city\nFIELD NOTES / 18 APRIL 2026\nAt dawn, the survey team followed the river east, recording\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\nThe answer, they agreed, starts with listening carefully.",
+      "reference": "The quiet work of mapping a city\n\nFIELD NOTES  /  18 APRIL 2026\n\nAt dawn, the survey team followed the river east, recording\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\n\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\nThe answer, they agreed, starts with listening carefully.",
+      "char_edits": {
+        "default_output": 5
+      },
+      "reference_chars": 497
+    },
+    {
+      "file": "03_mcq.png",
+      "raw": "PRACTICE QUESTION 04\nA tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?\n\nA. 11 liters\n\nB. 16 liters\n\nC. 20 liters\n\nD. 31 liters\nChoose one answer.\n",
+      "default_output": "PRACTICE QUESTION 04\nA tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?\nA. 11 liters\nB. 16 liters\nC. 20 liters\nD. 31 liters\nChoose one answer.",
+      "reference": "PRACTICE QUESTION  04\n\nA tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?\n\nA.  11 liters\nB.  16 liters\nC.  20 liters\nD.  31 liters\n\nChoose one answer.",
+      "char_edits": {
+        "default_output": 8
+      },
+      "reference_chars": 212
+    },
+    {
+      "file": "04_mixed_small.png",
+      "raw": "Neighborhood garden / weekly log\n\nWEEK ENDING 24 MAY 2026\n\nPLOT TASK HOURS STATUS.\nHerb beds Watered 1.25 Done\nNorth terrace Weeded 0.75 Done\nSeedling bench Repotted 2.00 Pending\nRain barrel Inspected 0.50 Done\nNote: Pending work moves to next week; totals exclude travel time.\n\nContact: garden.team@example.org | Ref: G-026\n",
+      "default_output": "Neighborhood garden / weekly log\nWEEK ENDING 24 MAY 2026\nPLOT TASK HOURS STATUS.\nHerb beds Watered 1.25 Done\nNorth terrace Weeded 0.75 Done\nSeedling bench Repotted 2.00 Pending\nRain barrel Inspected 0.50 Done\nNote: Pending work moves to next week; totals exclude travel time.\nContact: garden.team@example.org | Ref: G-026",
+      "reference": "Neighborhood garden / weekly log\n\nWEEK ENDING  24 MAY 2026\n\nPLOT\nHerb beds\nNorth terrace\nSeedling bench\nRain barrel\n\nTASK\nWatered\nWeeded\nRepotted\nInspected\n\nHOURS\n1.25\n0.75\n2.00\n0.50\n\nSTATUS\nDone\nDone\nPending\nDone\n\nNote: Pending work moves to next week; totals exclude travel time.\nContact: garden.team@example.org  |  Ref: G-026",
+      "char_edits": {
+        "default_output": 132
+      },
+      "reference_chars": 329
+    }
+  ]
+}

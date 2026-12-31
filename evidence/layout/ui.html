@@ -1,0 +1,8 @@
+﻿<!doctype html><html><head><link rel="icon" href="data:,"></head><body><script type="module">
+const html = await (await fetch('/')).text();
+const source = new DOMParser().parseFromString(html, 'text/html');
+document.body.innerHTML = source.body.innerHTML;
+const {initApp} = await import('/src/app.js');
+initApp();
+window.appReady = true;
+</script></body></html>

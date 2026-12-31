@@ -1,7 +1,8 @@
 import Tesseract from 'tesseract.js';
 
-export async function recognizeImage(imageUrl, isCodeMode, onProgress) {
+export async function recognizeImage(imageUrl, isCodeMode, onProgress, includeLayout = false, engineOptions = {}) {
   const options = {
+    ...engineOptions,
     logger: (message) => {
       if (onProgress && message.status === 'recognizing text') {
         onProgress(message.progress);
@@ -15,5 +16,5 @@ export async function recognizeImage(imageUrl, isCodeMode, onProgress) {
   }
 
   const result = await Tesseract.recognize(imageUrl, 'eng', options);
-  return result.data.text;
+  return includeLayout ? { text: result.data.text, lines: result.data.lines } : result.data.text;
 }
