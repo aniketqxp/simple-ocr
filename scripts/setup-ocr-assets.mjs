@@ -15,7 +15,7 @@ export const ASSETS = [
   { to: 'worker.min.js', from: 'node_modules/tesseract.js/dist/worker.min.js', sha256: 'c1c22bcc747e414ed95e12c99a2480740bfd6ba038836edc8f28df836825fdcf' },
   { to: 'core/tesseract-core.wasm.js', from: 'node_modules/tesseract.js-core/tesseract-core.wasm.js', sha256: 'c7309ce105c085c6afffc18090d29a271c4991526a179b0a78b61ee708f5a09d' },
   { to: 'core/tesseract-core-simd.wasm.js', from: 'node_modules/tesseract.js-core/tesseract-core-simd.wasm.js', sha256: '747cc0ffb4ba10a4ef2c6c82fca5c969742c26cb06c7607f8fd4d5f4a285ab6b' },
-  { to: 'languages/eng.traineddata', model: true, sha256: '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2' },
+  { to: 'lang/eng.traineddata', model: true, sha256: '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2' },
 ];
 
 const args = process.argv.slice(2);

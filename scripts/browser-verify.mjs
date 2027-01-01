@@ -184,7 +184,7 @@ try {
     console.error('Boundary or page failure', strays, pageErrors);
     process.exitCode = 1;
   }
-  if (!report.ocr_asset_paths.includes('/ocr/languages/eng.traineddata')) process.exitCode = 1;
+  if (!report.ocr_asset_paths.includes('/ocr/lang/eng.traineddata')) process.exitCode = 1;
 } finally {
   browser.close();
   await devServer.close();
