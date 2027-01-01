@@ -86,8 +86,10 @@ function showToast(message, type = 'success') {
 }
 
 function updateCharCount() {
-  const count = elements.outputText.value.length;
-  elements.charCount.textContent = `${count.toLocaleString()} character${count !== 1 ? 's' : ''}`;
+  const text = elements.outputText.value;
+  const characterCount = text.length;
+  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+  elements.charCount.textContent = `${characterCount.toLocaleString()} character${characterCount !== 1 ? 's' : ''}, ${wordCount.toLocaleString()} word${wordCount !== 1 ? 's' : ''}`;
 }
 
 function handlePaste(event) {
@@ -213,7 +215,7 @@ function clearAll() {
   renderImages();
   updateProcessButton();
   elements.outputText.value = '';
-  elements.charCount.textContent = '0 characters';
+  updateCharCount();
   elements.progressContainer.style.display = 'none';
   showToast('All cleared', 'success');
 }
