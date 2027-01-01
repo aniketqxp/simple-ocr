@@ -9,7 +9,7 @@ export async function recognizeImage(imageUrl, isCodeMode, onProgress, onTiming)
   const worker = await Tesseract.createWorker({
     workerPath: `${assetBase}/worker.min.js`,
     corePath: `${assetBase}/core`,
-    langPath: `${assetBase}/lang`,
+    langPath: `${assetBase}/languages`,
     workerBlobURL: false,
     gzip: false,
     cacheMethod: 'none',
