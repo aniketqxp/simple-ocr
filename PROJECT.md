@@ -9,14 +9,12 @@ A web page that turns images into text, in the browser. Text mode is for prose, 
 
 ## Where things live
 
-- Current version: the private repo `aniketqxp/ocr-private`, branch `main`. Every task starts from it and ends in it.
-- Public copy: `aniketqxp/simple-ocr`. It changes only when the owner asks for it.
-- Old unsorted changes: branches named `leftovers/<date>` in the private repo.
+- Current version: this public repo. Every task starts from it, and finished work goes straight into it.
+- Old unsorted changes: kept privately by the owner, not in this repo.
 - Data: no stored data. Secrets stay in `.env`, which is never committed.
 
 ## Decisions
 
-- 2026-12-31: The private repo starts from the public version as it was that day.
 - 2026-12-31: Code mode cleans up text on this computer only. The optional Hugging Face AI formatting was removed, so no text leaves the browser.
 
 ## Tried, not kept
