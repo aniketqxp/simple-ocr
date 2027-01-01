@@ -37,7 +37,7 @@ function installDependencies() {
 // The language model is 4 MB and git-ignored; keep one copy per computer. The setup script verifies its hash.
 function prepareAssets() {
   if (!fs.existsSync(inRoot('scripts', 'setup-ocr-assets.mjs'))) return;
-  const model = inRoot('public', 'ocr', 'lang', 'eng.traineddata');
+  const model = inRoot('public', 'ocr', 'languages', 'eng.traineddata');
   const cached = path.join(os.tmpdir(), 'ocr-check-eng-4.1.0.traineddata');
   const source = !fs.existsSync(model) && fs.existsSync(cached) ? ['--eng', cached] : ['--download'];
   node('scripts/setup-ocr-assets.mjs', ...source);
