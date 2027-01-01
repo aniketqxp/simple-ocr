@@ -38,10 +38,6 @@ npm test                 # cleanup regression tests
 npm run verify:browser   # real recognition, network capture and exhibit screenshot (needs a local Chromium)
 ```
 
-## Design
-
-Styling is intentionally subtle and functional, with open-source interface patterns used as inspiration. The design prioritizes readable layouts, reserved contrast, and minimal visual noise.
-
 ## Project structure
 
 - `index.html` — Vite entry point and app markup
