@@ -1,0 +1,97 @@
+{
+  "measured_at": "2026-12-29T14:30:06.080Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+  "runsPerFixture": 3,
+  "crop": {
+    "x": 4,
+    "y": 54,
+    "right": 4,
+    "bottom": 4
+  },
+  "fixtures": [
+    {
+      "id": "clean-prose",
+      "mode": "text",
+      "runs": [
+        {
+          "text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.\n",
+          "initMs": 999.2000000476837,
+          "recognizeMs": 658.5
+        },
+        {
+          "text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.\n",
+          "initMs": 1245.5999999046326,
+          "recognizeMs": 664.3000001907349
+        },
+        {
+          "text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.\n",
+          "initMs": 1077.7000000476837,
+          "recognizeMs": 619.3999998569489
+        }
+      ]
+    },
+    {
+      "id": "mcq-options",
+      "mode": "text",
+      "runs": [
+        {
+          "text": "Which stage runs remotely when no token is set?\nO None of the recognition stages\n\nO Hugging Face code cleanup\n\nO Server-side image upload\n",
+          "initMs": 886.1999998092651,
+          "recognizeMs": 676.2000000476837
+        },
+        {
+          "text": "Which stage runs remotely when no token is set?\nO None of the recognition stages\n\nO Hugging Face code cleanup\n\nO Server-side image upload\n",
+          "initMs": 1043.7999999523163,
+          "recognizeMs": 688.3999998569489
+        },
+        {
+          "text": "Which stage runs remotely when no token is set?\nO None of the recognition stages\n\nO Hugging Face code cleanup\n\nO Server-side image upload\n",
+          "initMs": 997.2000000476837,
+          "recognizeMs": 759.3999998569489
+        }
+      ]
+    },
+    {
+      "id": "code-clean",
+      "mode": "code",
+      "runs": [
+        {
+          "text": "def CalcSum(DataList):\nBase = @\nfor Item in DataList:\nBase += Item\nreturn Base\n",
+          "initMs": 885.5,
+          "recognizeMs": 507.7000000476837
+        },
+        {
+          "text": "def CalcSum(DataList):\nBase = @\nfor Item in DataList:\nBase += Item\nreturn Base\n",
+          "initMs": 912.8999998569489,
+          "recognizeMs": 504.60000014305115
+        },
+        {
+          "text": "def CalcSum(DataList):\nBase = @\nfor Item in DataList:\nBase += Item\nreturn Base\n",
+          "initMs": 909.2999999523163,
+          "recognizeMs": 498.60000014305115
+        }
+      ]
+    },
+    {
+      "id": "code-noisy",
+      "mode": "code",
+      "runs": [
+        {
+          "text": "total = @\nif total==0:\nreturn \"OK\"\n",
+          "initMs": 878.0999999046326,
+          "recognizeMs": 339.40000009536743
+        },
+        {
+          "text": "total = @\nif total==0:\nreturn \"OK\"\n",
+          "initMs": 935,
+          "recognizeMs": 324.39999985694885
+        },
+        {
+          "text": "total = @\nif total==0:\nreturn \"OK\"\n",
+          "initMs": 905,
+          "recognizeMs": 338.2999999523163
+        }
+      ]
+    }
+  ]
+}

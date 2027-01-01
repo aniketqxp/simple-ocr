@@ -4,7 +4,7 @@ A web page that turns images into text, in the browser. Text mode is for prose, 
 
 ## Run and check
 
-- Run: `npm install`, then `npm run dev`.
+- Run: `npm install`, once `npm run setup:ocr -- --download`, then `npm run dev`.
 - Check: `node scripts/check.mjs`. It builds the app, runs the tests, and reads two images in a real browser. Work joins only if nothing here that passes today stops passing.
 
 ## Where things live
@@ -17,5 +17,6 @@ A web page that turns images into text, in the browser. Text mode is for prose, 
 ## Decisions
 
 - 2026-12-31: The private repo starts from the public version as it was that day.
+- 2026-12-31: Code mode cleans up text on this computer only. The optional Hugging Face AI formatting was removed, so no text leaves the browser.
 
 ## Tried, not kept

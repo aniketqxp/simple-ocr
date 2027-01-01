@@ -1,6 +1,5 @@
 import { recognizeImage } from './ocr.js';
-import { formatTextMode, formatCodeMode, streamText } from './format.js';
-import { formatCodeWithLLM } from './llm.js';
+import { formatTextMode, formatCodeMode, streamText, trimOuterBlankLines } from './format.js';
 
 const state = {
   images: [],
@@ -25,9 +24,6 @@ const elements = {
   toastMessage: document.getElementById('toastMessage')
 };
 
-const isLLMEnabled = Boolean(import.meta.env.VITE_HF_API_TOKEN);
-let hasShownAIWarning = false;
-
 export function initApp() {
   loadTheme();
   bindEvents();
@@ -42,10 +38,6 @@ function bindEvents() {
       document.querySelectorAll('.ocr-mode-btn').forEach((btn) => btn.classList.remove('active'));
       button.classList.add('active');
       state.currentOcrMode = button.getAttribute('data-mode');
-      if (state.currentOcrMode === 'code' && !isLLMEnabled && !hasShownAIWarning) {
-        showToast('Code mode is running without AI formatting. Set VITE_HF_API_TOKEN in .env to enable it.', 'warning');
-        hasShownAIWarning = true;
-      }
     });
   });
 
@@ -293,30 +285,10 @@ async function processImages() {
         elements.progressText.innerHTML = `<span class="loading-spinner"></span>Processing image ${index + 1} of ${total} (${percent}%)...`;
       });
 
-      let formattedText = '';
-
-      if (state.currentOcrMode === 'code') {
-        const cleanedCode = formatCodeMode(text.trim());
-        if (isLLMEnabled) {
-          elements.progressText.innerHTML = `<span class="loading-spinner"></span>Formatting code with AI...`;
-
-          try {
-            formattedText = await formatCodeWithLLM(cleanedCode);
-          } catch (error) {
-            console.warn('LLM formatting failed:', error);
-            formattedText = cleanedCode;
-            showToast('AI formatting failed, showing cleaned text', 'warning');
-          }
-        } else {
-          formattedText = cleanedCode;
-          if (!hasShownAIWarning) {
-            showToast('AI formatting disabled. Output is cleaned OCR text only.', 'warning');
-            hasShownAIWarning = true;
-          }
-        }
-      } else {
-        formattedText = formatTextMode(text.trim());
-      }
+      const trimmed = trimOuterBlankLines(text);
+      const formattedText = state.currentOcrMode === 'code'
+        ? formatCodeMode(trimmed)
+        : formatTextMode(trimmed);
 
       await streamText(formattedText + '\n', elements.outputText);
     } catch (error) {

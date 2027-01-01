@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Local OCR benchmark</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <pre id="log">Running local recognition…</pre>
+    <script type="module">
+      import { recognizeImage } from '../src/ocr.js';
+
+      const RUNS = 3;
+      // Each PNG has a "SYNTHETIC FIXTURE" badge and a frame. Only the body is recognized.
+      const CROP = { x: 4, y: 54, right: 4, bottom: 4 };
+
+      async function cropped(url) {
+        const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width - CROP.x - CROP.right;
+        canvas.height = bitmap.height - CROP.y - CROP.bottom;
+        canvas.getContext('2d').drawImage(
+          bitmap, CROP.x, CROP.y, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height
+        );
+        return canvas.toDataURL('image/png');
+      }
+
+      async function run() {
+        const manifest = await (await fetch('./fixtures/manifest.json')).json();
+        const fixtures = [];
+        for (const fixture of manifest.fixtures) {
+          const image = await cropped(`./fixtures/${fixture.filename}`);
+          const runs = [];
+          for (let i = 0; i < RUNS; i += 1) {
+            let timing;
+            const text = await recognizeImage(image, fixture.mode === 'code', null, (t) => { timing = t; });
+            runs.push({ text, ...timing });
+          }
+          fixtures.push({ id: fixture.id, mode: fixture.mode, runs });
+          document.getElementById('log').textContent += `\n${fixture.id} done`;
+        }
+        return { userAgent: navigator.userAgent, runsPerFixture: RUNS, crop: CROP, fixtures };
+      }
+
+      run().then(
+        (result) => { window.benchResult = result; },
+        (error) => { window.benchResult = { error: String(error?.message ?? error) }; }
+      );
+    </script>
+  </body>
+</html>
