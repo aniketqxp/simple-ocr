@@ -49,3 +49,5 @@ npm run verify:browser   # real recognition, network capture and exhibit screens
 ## Notes
 
 Legacy files have been cleaned up so the repo stays focused on the Vite-powered app.
+
+<!-- GitHub edit test, safe to remove -->
