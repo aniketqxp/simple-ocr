@@ -1,0 +1,256 @@
+{
+  "generated_at": "2026-12-29T13:56:53.290Z",
+  "node_version": "v22.19.0",
+  "fixture_set_note": "Small authored synthetic fixture set only. Results measure deterministic src/format.js cleanup on authored inputs and do NOT measure live Tesseract OCR or claim generalization.",
+  "engine_audit": {
+    "package_dependency": "tesseract.js@^4.1.1",
+    "worktree_node_modules_present": false,
+    "parent_repo_tesseract_assets": [
+      {
+        "path": "node_modules/tesseract.js/dist/worker.min.js",
+        "bytes": 125479,
+        "present_in_parent_repo": true
+      },
+      {
+        "path": "node_modules/tesseract.js-core/tesseract-core.wasm",
+        "bytes": 3458346,
+        "present_in_parent_repo": true
+      },
+      {
+        "path": "node_modules/tesseract.js-core/tesseract-core-simd.wasm",
+        "bytes": 3458774,
+        "present_in_parent_repo": true
+      },
+      {
+        "path": "eng.traineddata / eng.traineddata.gz",
+        "bytes": null,
+        "present_in_parent_repo": false
+      }
+    ],
+    "default_network_origins_in_source": [
+      {
+        "origin": "https://cdn.jsdelivr.net/npm/tesseract.js@v4.1.4/dist/worker.min.js",
+        "kind": "model/runtime asset CDN (not user document upload)",
+        "source": "tesseract.js default workerPath (src/ocr.js does not override)"
+      },
+      {
+        "origin": "https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz",
+        "kind": "model asset CDN (not user document upload)",
+        "source": "tesseract.js default langPath (src/ocr.js does not override)"
+      },
+      {
+        "origin": "https://fonts.googleapis.com/css2?family=Inter:...",
+        "kind": "font CDN (not user document upload)",
+        "source": "src/styles/base.css line 1"
+      },
+      {
+        "origin": "https://router.huggingface.co/v1/chat/completions",
+        "kind": "optional remote text API (disabled unless VITE_HF_API_TOKEN is set; sends OCR text, not image bytes)",
+        "source": "src/llm.js line 7"
+      }
+    ],
+    "user_image_bytes_boundary": "Image files are read locally via FileReader.readAsDataURL() in src/app.js and passed to Tesseract.recognize() in src/ocr.js. No user image bytes are uploaded by any source file."
+  },
+  "fixtures": [
+    {
+      "id": "clean-prose",
+      "filename": "clean-prose.png",
+      "title": "Clean prose note",
+      "mode": "text",
+      "input_kind": "synthetic-ground-truth",
+      "description": "Short plain-English paragraph testing whether formatTextMode preserves clean prose verbatim.",
+      "target_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+      "cleanup_input_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+      "cleanup_output_text": "Browser OCR keeps user image bytes local.\nRecognition runs inside a client worker.\nNo document upload happens by default.",
+      "image": {
+        "width": 840,
+        "height": 260,
+        "bytes": 21907,
+        "sha256": "38e819457d843ed6877c0700c02724f90dc90032a3c58d6de65cf429feb6d681"
+      },
+      "extraction": {
+        "status": "blocked",
+        "reason": "eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.",
+        "output_text": null,
+        "metrics": null,
+        "duration_ms": null
+      },
+      "cleanup": {
+        "fn": "formatTextMode",
+        "source": "src/format.js",
+        "single_run_ms": 0.6145,
+        "median_200_ms": 0.0021,
+        "before_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 121,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 19,
+          "wer": 0
+        },
+        "after_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 121,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 19,
+          "wer": 0
+        },
+        "cer_delta": 0,
+        "wer_delta": 0
+      }
+    },
+    {
+      "id": "mcq-options",
+      "filename": "mcq-options.png",
+      "title": "Multiple-choice prompt (O-prefix)",
+      "mode": "text",
+      "input_kind": "synthetic-ground-truth",
+      "description": "Question with 'O ' radio-bullet prefixes matching formatTextMode's optionPattern heuristic.",
+      "target_text": "Which stage runs remotely when no token is set?\nA. None of the recognition stages\nB. Hugging Face code cleanup\nC. Server-side image upload",
+      "cleanup_input_text": "Which stage runs remotely when no token is set?\nO None of the recognition stages\nO Hugging Face code cleanup\nO Server-side image upload",
+      "cleanup_output_text": "Which stage runs remotely when no token is set?\nA. None of the recognition stages\nB. Hugging Face code cleanup\nC. Server-side image upload",
+      "image": {
+        "width": 840,
+        "height": 260,
+        "bytes": 24786,
+        "sha256": "827f1f8cea4c9abece57bec25e9ac730b43c60b7f0f6164c29574b483ff16212"
+      },
+      "extraction": {
+        "status": "blocked",
+        "reason": "eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.",
+        "output_text": null,
+        "metrics": null,
+        "duration_ms": null
+      },
+      "cleanup": {
+        "fn": "formatTextMode",
+        "source": "src/format.js",
+        "single_run_ms": 0.0945,
+        "median_200_ms": 0.0078,
+        "before_metrics": {
+          "exact_match": false,
+          "char_edits": 6,
+          "ref_chars": 138,
+          "cer": 0.0435,
+          "word_edits": 3,
+          "ref_words": 24,
+          "wer": 0.125
+        },
+        "after_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 138,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 24,
+          "wer": 0
+        },
+        "cer_delta": -0.0435,
+        "wer_delta": -0.125
+      }
+    },
+    {
+      "id": "code-clean",
+      "filename": "code-clean.png",
+      "title": "Clean Python snippet (uppercase letters)",
+      "mode": "code",
+      "input_kind": "synthetic-ground-truth",
+      "description": "Clean code containing uppercase C, D, L, J, S, B, Z, I to expose aggressive character replacements in cleanOCRText.",
+      "target_text": "def CalcSum(DataList):\n    Base = 0\n    for Item in DataList:\n        Base += Item\n    return Base",
+      "cleanup_input_text": "def CalcSum(DataList):\n    Base = 0\n    for Item in DataList:\n        Base += Item\n    return Base",
+      "cleanup_output_text": "def (alcSum()ata[is t): Base = 0 for Item in )ata[is t: Base+= Item return Base",
+      "image": {
+        "width": 840,
+        "height": 260,
+        "bytes": 18585,
+        "sha256": "56f049862d193a60c7447a089112b0c597c963ea08714868a05997fcd8225997"
+      },
+      "extraction": {
+        "status": "blocked",
+        "reason": "eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.",
+        "output_text": null,
+        "metrics": null,
+        "duration_ms": null
+      },
+      "cleanup": {
+        "fn": "formatCodeMode -> cleanOCRText",
+        "source": "src/format.js",
+        "single_run_ms": 2.8884,
+        "median_200_ms": 0.0569,
+        "before_metrics": {
+          "exact_match": true,
+          "char_edits": 0,
+          "ref_chars": 98,
+          "cer": 0,
+          "word_edits": 0,
+          "ref_words": 14,
+          "wer": 0
+        },
+        "after_metrics": {
+          "exact_match": false,
+          "char_edits": 28,
+          "ref_chars": 98,
+          "cer": 0.2857,
+          "word_edits": 5,
+          "ref_words": 14,
+          "wer": 0.3571
+        },
+        "cer_delta": 0.2857,
+        "wer_delta": 0.3571
+      }
+    },
+    {
+      "id": "code-noisy",
+      "filename": "code-noisy.png",
+      "title": "Synthetic noisy OCR code transcript",
+      "mode": "code",
+      "input_kind": "synthetic-noisy-transcript",
+      "description": "Authored noisy transcript (not real Tesseract output) with @, ©, tota1, and tight operators to test cleanup fixes.",
+      "target_text": "total = 0\nif total == 0:\n    return \"OK\"",
+      "cleanup_input_text": "tota1 = @\nif tota1==©:\n    return \"OK\"",
+      "cleanup_output_text": "total = 0 if total == 0: return\"OK\"",
+      "image": {
+        "width": 840,
+        "height": 260,
+        "bytes": 10880,
+        "sha256": "00acb74d989e447625a00a987eda6e673d4624b8694f17981b959f1f7e3361d7"
+      },
+      "extraction": {
+        "status": "blocked",
+        "reason": "eng.traineddata(.gz) is not cached locally and worktree has no node_modules; CDN download was not performed.",
+        "output_text": null,
+        "metrics": null,
+        "duration_ms": null
+      },
+      "cleanup": {
+        "fn": "formatCodeMode -> cleanOCRText",
+        "source": "src/format.js",
+        "single_run_ms": 0.1028,
+        "median_200_ms": 0.0243,
+        "before_metrics": {
+          "exact_match": false,
+          "char_edits": 6,
+          "ref_chars": 40,
+          "cer": 0.15,
+          "word_edits": 5,
+          "ref_words": 9,
+          "wer": 0.5556
+        },
+        "after_metrics": {
+          "exact_match": false,
+          "char_edits": 6,
+          "ref_chars": 40,
+          "cer": 0.15,
+          "word_edits": 2,
+          "ref_words": 9,
+          "wer": 0.2222
+        },
+        "cer_delta": 0,
+        "wer_delta": -0.3334
+      }
+    }
+  ]
+}

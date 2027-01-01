@@ -6,7 +6,7 @@ A browser-based OCR app built with Vite and vanilla JavaScript. It converts imag
 
 - Drag & drop or paste images from the clipboard
 - Text extraction mode for clean text output
-- Code mode for OCR'd code with optional AI-assisted cleanup
+- Code mode for OCR'd code with conservative local cleanup
 - Progress indicator while processing images
 - Copy and download extracted text
 - Light / dark theme switch
@@ -15,7 +15,7 @@ A browser-based OCR app built with Vite and vanilla JavaScript. It converts imag
 
 ```bash
 npm install
-npm run dev
+npm run dev   # the first start downloads the language file; see docs/ocr-assets.md
 ```
 
 Open the local server URL shown by Vite.
@@ -26,17 +26,16 @@ Open the local server URL shown by Vite.
 npm run build
 ```
 
-## Environment
+## Privacy
 
-If you want to enable AI-based code formatting, create a `.env` file from `.env.example` and set `VITE_HF_API_TOKEN`.
+Recognition runs in the browser. The worker, WASM core and English model are served by the app itself, and no image or recognized text is sent anywhere. See `docs/ocr-assets.md`.
 
-Without this token, code mode will still work, but it will only apply local OCR cleanup and not perform remote AI formatting.
+## Tests
 
-> Note: client-side environment variables are bundled into the app. For production usage, keep sensitive keys on a backend service.
-
-## Design
-
-Styling is intentionally subtle and functional, with open-source interface patterns used as inspiration. The design prioritizes readable layouts, reserved contrast, and minimal visual noise.
+```bash
+npm test                 # cleanup regression tests
+npm run verify:browser   # real recognition, network capture and exhibit screenshot (needs a local Chromium)
+```
 
 ## Project structure
 
@@ -45,7 +44,6 @@ Styling is intentionally subtle and functional, with open-source interface patte
 - `src/app.js` — app state, UI wiring, and workflow logic
 - `src/ocr.js` — Tesseract OCR integration
 - `src/format.js` — text/code formatting helpers
-- `src/llm.js` — optional AI code formatting wrapper
 - `src/styles.css` — app styling
 
 ## Notes

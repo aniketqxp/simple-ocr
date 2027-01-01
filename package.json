@@ -5,9 +5,14 @@
   "description": "A browser-based OCR app with text and code extraction built with Vite and vanilla JavaScript.",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/setup-ocr-assets.mjs --download",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "setup:ocr": "node scripts/setup-ocr-assets.mjs",
+    "test": "node --test",
+    "benchmark": "node exhibit/benchmark.mjs",
+    "verify:browser": "node scripts/browser-verify.mjs"
   },
   "dependencies": {
     "tesseract.js": "^4.1.1"

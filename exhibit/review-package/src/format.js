@@ -1,4 +1,40 @@
-// Conservative cleaner from the frozen challenge harness.
+// Conservative post-OCR cleanup.
+//
+// The cleaner cannot tell a misread glyph from an intended one, so it only edits
+// text where the original is very unlikely to be valid source. Everything else,
+// including every space, tab and newline, is passed through unchanged.
+
+const OPTION_LINE = /^([ \t]*)O[ \t]+(?=\S)/;
+
+export function formatTextMode(text) {
+  // Capturing split keeps the original line terminators at the odd indexes.
+  const parts = text.split(/(\r\n|\n|\r)/);
+  const optionIndexes = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    if (OPTION_LINE.test(parts[i])) optionIndexes.push(i);
+  }
+
+  // A lone "O ..." line is more likely prose ("O Canada") than a radio bullet.
+  if (optionIndexes.length < 2 || optionIndexes.length > 26) {
+    return text;
+  }
+
+  optionIndexes.forEach((partIndex, n) => {
+    const label = String.fromCharCode(65 + n);
+    parts[partIndex] = parts[partIndex].replace(OPTION_LINE, `$1${label}. `);
+  });
+  return parts.join('');
+}
+
+/** Drop blank lines around OCR output without touching first-line indentation. */
+export function trimOuterBlankLines(text) {
+  return text.replace(/^(?:[ \t]*\r?\n)+/, '').trimEnd();
+}
+
+export function formatCodeMode(text) {
+  return cleanOCRText(text);
+}
+
 const DOUBLE_QUOTES = '"“”„';
 const SINGLE_QUOTES = "'‘’‚";
 
@@ -125,4 +161,26 @@ export function cleanOCRText(input) {
     .replace(FULLWIDTH_PATTERN, inCode((match) => FULLWIDTH[match]))
     .replace(MISREAD_ZERO, inCode(() => '0'))
     .replace(MISREAD_WORD, inCode((match) => MISREAD_WORDS[match]));
+}
+
+export function streamText(text, targetElement) {
+  return new Promise((resolve) => {
+    const words = text.split(/(\s+)/);
+    let currentIndex = 0;
+
+    function appendNext() {
+      if (currentIndex < words.length) {
+        targetElement.value += words[currentIndex];
+        targetElement.scrollTop = targetElement.scrollHeight;
+        currentIndex += 1;
+        const count = targetElement.value.length;
+        document.getElementById('charCount').textContent = `${count.toLocaleString()} character${count !== 1 ? 's' : ''}`;
+        setTimeout(appendNext, 1);
+      } else {
+        resolve();
+      }
+    }
+
+    appendNext();
+  });
 }

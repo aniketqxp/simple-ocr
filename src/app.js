@@ -1,6 +1,5 @@
 import { recognizeImage } from './ocr.js';
-import { formatTextMode, formatCodeMode, streamText } from './format.js';
-import { formatCodeWithLLM } from './llm.js';
+import { formatTextMode, formatCodeMode, streamText, trimOuterBlankLines } from './format.js';
 import { formatCodeWithLayout } from './layout.js';
 
 const state = {
@@ -28,9 +27,6 @@ const elements = {
   toastMessage: document.getElementById('toastMessage')
 };
 
-const isLLMEnabled = Boolean(import.meta.env.VITE_HF_API_TOKEN);
-let hasShownAIWarning = false;
-
 export function initApp() {
   loadTheme();
   bindEvents();
@@ -46,10 +42,6 @@ function bindEvents() {
       button.classList.add('active');
       state.currentOcrMode = button.getAttribute('data-mode');
       elements.layoutOption.hidden = state.currentOcrMode !== 'code';
-      if (state.currentOcrMode === 'code' && !isLLMEnabled && !hasShownAIWarning) {
-        showToast('Code mode is running without AI formatting. Set VITE_HF_API_TOKEN in .env to enable it.', 'warning');
-        hasShownAIWarning = true;
-      }
     });
   });
 
@@ -293,37 +285,16 @@ async function processImages() {
         await streamText('\n\n' + '='.repeat(50) + '\n\n', elements.outputText);
       }
 
-      const result = await recognizeImage(image.dataUrl, preserveLayout || state.currentOcrMode === 'code', (progressValue) => {
+      const { text, lines } = await recognizeImage(image.dataUrl, state.currentOcrMode === 'code', (progressValue) => {
         const percent = Math.round(progressValue * 100);
         elements.progressText.innerHTML = `<span class="loading-spinner"></span>Processing image ${index + 1} of ${total} (${percent}%)...`;
-      }, preserveLayout);
+      });
 
-      let formattedText = '';
-
-      if (preserveLayout) {
-        formattedText = formatCodeWithLayout(result.text, result.lines);
-      } else if (state.currentOcrMode === 'code') {
-        const cleanedCode = formatCodeMode(result.trim());
-        if (isLLMEnabled) {
-          elements.progressText.innerHTML = `<span class="loading-spinner"></span>Formatting code with AI...`;
-
-          try {
-            formattedText = await formatCodeWithLLM(cleanedCode);
-          } catch (error) {
-            console.warn('LLM formatting failed:', error);
-            formattedText = cleanedCode;
-            showToast('AI formatting failed, showing cleaned text', 'warning');
-          }
-        } else {
-          formattedText = cleanedCode;
-          if (!hasShownAIWarning) {
-            showToast('AI formatting disabled. Output is cleaned OCR text only.', 'warning');
-            hasShownAIWarning = true;
-          }
-        }
-      } else {
-        formattedText = formatTextMode(result.trim());
-      }
+      const trimmed = trimOuterBlankLines(text);
+      let formattedText;
+      if (preserveLayout) formattedText = formatCodeWithLayout(text, lines);
+      else if (state.currentOcrMode === 'code') formattedText = formatCodeMode(trimmed);
+      else formattedText = formatTextMode(trimmed);
 
       await streamText(formattedText + '\n', elements.outputText);
     } catch (error) {

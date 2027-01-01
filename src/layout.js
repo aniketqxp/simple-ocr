@@ -1,4 +1,4 @@
-import { cleanOCRText } from './conservative-code.js';
+import { cleanOCRText } from './format.js';
 
 const median = values => {
   const sorted = [...values].sort((a, b) => a - b);

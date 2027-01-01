@@ -4,16 +4,11 @@ import {formatCodeWithLayout} from '/src/layout.js';
 import {formatCodeMode, formatTextMode} from '/src/format.js';
 import {formatCodeMode as frozenFormat, trimOuterBlankLines} from '/evidence/harness/format.js';
 try {
- const options={workerPath:'/ocr/worker.min.js',corePath:'/ocr/core',langPath:'/ocr/lang',workerBlobURL:false,gzip:false,cacheMethod:'none',errorHandler:()=>{}};
  const manifest=await (await fetch('/evidence/layout/manifest.json')).json();
  const fixtures=[{file:'02_code.png',path:'/evidence/new/02_code.png',code:true},...manifest.fixtures.map(f=>({...f,path:`/evidence/layout/${f.file}`,code:true})),{file:'01_prose.png',path:'/evidence/new/01_prose.png',code:false},{file:'03_mcq.png',path:'/evidence/new/03_mcq.png',code:false},{file:'04_mixed_small.png',path:'/evidence/new/04_mixed_small.png',code:false}];
  const rows=[];
  for(const f of fixtures) {
-  const data=await recognizeImage(f.path,f.code,undefined,true,options);
-  if (f.file === '02_code.png' || f.file === '01_prose.png') {
-   const defaultText=await recognizeImage(f.path,f.code,undefined,false,options);
-   if (typeof defaultText !== 'string' || defaultText !== data.text) throw Error(`Default recognition changed: ${f.file}`);
-  }
+  const data=await recognizeImage(f.path,f.code);
   rows.push({file:f.file,raw:data.text,default_output:(f.code?formatCodeMode:formatTextMode)(data.text.trim()), ...(f.code?{frozen_cleanup:frozenFormat(trimOuterBlankLines(data.text)),layout:formatCodeWithLayout(data.text,data.lines)}:{})});
  }
  window.benchResult={userAgent:navigator.userAgent,rows};

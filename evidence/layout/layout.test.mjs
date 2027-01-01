@@ -49,7 +49,7 @@ test('opt-in cleaning preserves reconstructed lines and protected literals', () 
   assert.equal(formatCodeWithLayout(text, lines),'alpha()\n    bravo()\n        charlie()\n    delta()\nechoing()');
   assert.equal(formatCodeWithLayout('x = "@"\ny = @\n',[]),'x = "@"\ny = 0');
 });
-test('default text and code formatters retain their existing behavior', () => {
+test('default formatters leave words and indentation alone', () => {
   assert.equal(formatTextMode('Question?\nO first\nO second'), 'Question?\nA. first\nB. second');
-  assert.equal(formatCodeMode('alpha()\n    bravo()'),'alpha() brav0()');
+  assert.equal(formatCodeMode('alpha()\n    bravo()'),'alpha()\n    bravo()');
 });
