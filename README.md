@@ -15,8 +15,7 @@ A browser-based OCR app built with Vite and vanilla JavaScript. It converts imag
 
 ```bash
 npm install
-npm run setup:ocr -- --download   # once; see docs/ocr-assets.md
-npm run dev
+npm run dev   # the first start downloads the language file; see docs/ocr-assets.md
 ```
 
 Open the local server URL shown by Vite.

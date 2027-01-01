@@ -1,0 +1,142 @@
+{
+  "measured_at": "2026-12-31T05:44:49.773Z",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36",
+  "method": "Full PNG; one browser run per fixture; text mode except code fixture. Outer blank lines trimmed before cleanup and scoring.",
+  "asset_sha256": {
+    "worker.min.js": "c1c22bcc747e414ed95e12c99a2480740bfd6ba038836edc8f28df836825fdcf",
+    "core/tesseract-core.wasm.js": "c7309ce105c085c6afffc18090d29a271c4991526a179b0a78b61ee708f5a09d",
+    "core/tesseract-core-simd.wasm.js": "747cc0ffb4ba10a4ef2c6c82fca5c969742c26cb06c7607f8fd4d5f4a285ab6b",
+    "lang/eng.traineddata": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+  },
+  "network": {
+    "external_http_requests": 0,
+    "observed_local_paths": [
+      "/@fs/[local-dependencies]/vite/dist/client/env.mjs",
+      "/@vite/client",
+      "/evidence/harness/bench.html",
+      "/evidence/harness/format.js",
+      "/evidence/harness/ocr.js",
+      "/evidence/new/01_prose.png",
+      "/evidence/new/02_code.png",
+      "/evidence/new/03_mcq.png",
+      "/evidence/new/04_mixed_small.png",
+      "/evidence/new/manifest.json",
+      "/node_modules/.vite/deps/tesseract__js.js",
+      "/ocr/core/tesseract-core-simd.wasm.js",
+      "/ocr/lang/eng.traineddata",
+      "/ocr/worker.min.js"
+    ]
+  },
+  "totals": {
+    "raw": {
+      "char_edits": 196,
+      "ref_chars": 1446,
+      "cer": 0.1355463347164592,
+      "word_edits": 27,
+      "ref_words": 220,
+      "wer": 0.12272727272727273
+    },
+    "cleaned": {
+      "char_edits": 190,
+      "ref_chars": 1446,
+      "cer": 0.1313969571230982,
+      "word_edits": 21,
+      "ref_words": 220,
+      "wer": 0.09545454545454546
+    }
+  },
+  "rows": [
+    {
+      "file": "01_prose.png",
+      "raw": "The quiet work of mapping a city\nFIELD NOTES / 18 APRIL 2026\n\nAt dawn, the survey team followed the river east, recording\n\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\n\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\n\nThe answer, they agreed, starts with listening carefully.\n",
+      "cleanup_input": "The quiet work of mapping a city\nFIELD NOTES / 18 APRIL 2026\n\nAt dawn, the survey team followed the river east, recording\n\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\n\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\n\nThe answer, they agreed, starts with listening carefully.",
+      "cleaned": "The quiet work of mapping a city\nFIELD NOTES / 18 APRIL 2026\n\nAt dawn, the survey team followed the river east, recording\n\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\n\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\n\nThe answer, they agreed, starts with listening carefully.",
+      "reference": "The quiet work of mapping a city\n\nFIELD NOTES  /  18 APRIL 2026\n\nAt dawn, the survey team followed the river east, recording\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\n\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\nThe answer, they agreed, starts with listening carefully.",
+      "raw_metrics": {
+        "char_edits": 5,
+        "ref_chars": 497,
+        "cer": 0.01006036217303823,
+        "word_edits": 0,
+        "ref_words": 86,
+        "wer": 0
+      },
+      "cleaned_metrics": {
+        "char_edits": 5,
+        "ref_chars": 497,
+        "cer": 0.01006036217303823,
+        "word_edits": 0,
+        "ref_words": 86,
+        "wer": 0
+      }
+    },
+    {
+      "file": "02_code.png",
+      "raw": "route_summary.py\ndef summarize_routes(routes):\ntotals = {}\nfor name, minutes in routes:\nif minutes <= @:\nraise ValueError(\"minutes must be positive”)\ntotals[name] = totals.get(name, @) + minutes\nreturn sorted(totals.items(), key=lambda item: item[1])\nsample = [(“north\", 12), (“east\", 8), (“north\", 5)]\nprint(summarize_routes(sample)) # [(\"east\", 8), (“north\", 17)]\n",
+      "cleanup_input": "route_summary.py\ndef summarize_routes(routes):\ntotals = {}\nfor name, minutes in routes:\nif minutes <= @:\nraise ValueError(\"minutes must be positive”)\ntotals[name] = totals.get(name, @) + minutes\nreturn sorted(totals.items(), key=lambda item: item[1])\nsample = [(“north\", 12), (“east\", 8), (“north\", 5)]\nprint(summarize_routes(sample)) # [(\"east\", 8), (“north\", 17)]",
+      "cleaned": "route_summary.py\ndef summarize_routes(routes):\ntotals = {}\nfor name, minutes in routes:\nif minutes <= 0:\nraise ValueError(\"minutes must be positive\")\ntotals[name] = totals.get(name, 0) + minutes\nreturn sorted(totals.items(), key=lambda item: item[1])\nsample = [(\"north\", 12), (\"east\", 8), (\"north\", 5)]\nprint(summarize_routes(sample)) # [(\"east\", 8), (“north\", 17)]",
+      "reference": "route_summary.py\n\ndef summarize_routes(routes):\n    totals = {}\n    for name, minutes in routes:\n        if minutes <= 0:\n            raise ValueError(\"minutes must be positive\")\n        totals[name] = totals.get(name, 0) + minutes\n    return sorted(totals.items(), key=lambda item: item[1])\n\nsample = [(\"north\", 12), (\"east\", 8), (\"north\", 5)]\nprint(summarize_routes(sample))  # [(\"east\", 8), (\"north\", 17)]",
+      "raw_metrics": {
+        "char_edits": 50,
+        "ref_chars": 408,
+        "cer": 0.12254901960784313,
+        "word_edits": 7,
+        "ref_words": 45,
+        "wer": 0.15555555555555556
+      },
+      "cleaned_metrics": {
+        "char_edits": 44,
+        "ref_chars": 408,
+        "cer": 0.10784313725490197,
+        "word_edits": 1,
+        "ref_words": 45,
+        "wer": 0.022222222222222223
+      }
+    },
+    {
+      "file": "03_mcq.png",
+      "raw": "PRACTICE QUESTION 04\nA tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?\n\nA. 11 liters\n\nB. 16 liters\n\nC. 20 liters\n\nD. 31 liters\nChoose one answer.\n",
+      "cleanup_input": "PRACTICE QUESTION 04\nA tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?\n\nA. 11 liters\n\nB. 16 liters\n\nC. 20 liters\n\nD. 31 liters\nChoose one answer.",
+      "cleaned": "PRACTICE QUESTION 04\nA tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?\n\nA. 11 liters\n\nB. 16 liters\n\nC. 20 liters\n\nD. 31 liters\nChoose one answer.",
+      "reference": "PRACTICE QUESTION  04\n\nA tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?\n\nA.  11 liters\nB.  16 liters\nC.  20 liters\nD.  31 liters\n\nChoose one answer.",
+      "raw_metrics": {
+        "char_edits": 10,
+        "ref_chars": 212,
+        "cer": 0.04716981132075472,
+        "word_edits": 0,
+        "ref_words": 39,
+        "wer": 0
+      },
+      "cleaned_metrics": {
+        "char_edits": 10,
+        "ref_chars": 212,
+        "cer": 0.04716981132075472,
+        "word_edits": 0,
+        "ref_words": 39,
+        "wer": 0
+      }
+    },
+    {
+      "file": "04_mixed_small.png",
+      "raw": "Neighborhood garden / weekly log\n\nWEEK ENDING 24 MAY 2026\n\nPLOT TASK HOURS STATUS.\nHerb beds Watered 1.25 Done\nNorth terrace Weeded 0.75 Done\nSeedling bench Repotted 2.00 Pending\nRain barrel Inspected 0.50 Done\nNote: Pending work moves to next week; totals exclude travel time.\n\nContact: garden.team@example.org | Ref: G-026\n",
+      "cleanup_input": "Neighborhood garden / weekly log\n\nWEEK ENDING 24 MAY 2026\n\nPLOT TASK HOURS STATUS.\nHerb beds Watered 1.25 Done\nNorth terrace Weeded 0.75 Done\nSeedling bench Repotted 2.00 Pending\nRain barrel Inspected 0.50 Done\nNote: Pending work moves to next week; totals exclude travel time.\n\nContact: garden.team@example.org | Ref: G-026",
+      "cleaned": "Neighborhood garden / weekly log\n\nWEEK ENDING 24 MAY 2026\n\nPLOT TASK HOURS STATUS.\nHerb beds Watered 1.25 Done\nNorth terrace Weeded 0.75 Done\nSeedling bench Repotted 2.00 Pending\nRain barrel Inspected 0.50 Done\nNote: Pending work moves to next week; totals exclude travel time.\n\nContact: garden.team@example.org | Ref: G-026",
+      "reference": "Neighborhood garden / weekly log\n\nWEEK ENDING  24 MAY 2026\n\nPLOT\nHerb beds\nNorth terrace\nSeedling bench\nRain barrel\n\nTASK\nWatered\nWeeded\nRepotted\nInspected\n\nHOURS\n1.25\n0.75\n2.00\n0.50\n\nSTATUS\nDone\nDone\nPending\nDone\n\nNote: Pending work moves to next week; totals exclude travel time.\nContact: garden.team@example.org  |  Ref: G-026",
+      "raw_metrics": {
+        "char_edits": 131,
+        "ref_chars": 329,
+        "cer": 0.3981762917933131,
+        "word_edits": 20,
+        "ref_words": 50,
+        "wer": 0.4
+      },
+      "cleaned_metrics": {
+        "char_edits": 131,
+        "ref_chars": 329,
+        "cer": 0.3981762917933131,
+        "word_edits": 20,
+        "ref_words": 50,
+        "wer": 0.4
+      }
+    }
+  ]
+}

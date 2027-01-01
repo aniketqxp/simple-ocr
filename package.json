@@ -5,6 +5,7 @@
   "description": "A browser-based OCR app with text and code extraction built with Vite and vanilla JavaScript.",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/setup-ocr-assets.mjs --download",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

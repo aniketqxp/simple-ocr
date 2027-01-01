@@ -4,7 +4,7 @@ A web page that turns images into text, in the browser. Text mode is for prose, 
 
 ## Run and check
 
-- Run: `npm install`, once `npm run setup:ocr -- --download`, then `npm run dev`.
+- Run: `npm install`, then `npm run dev`. The first start downloads the 4 MB language file.
 - Check: `node scripts/check.mjs`. It builds the app, runs the tests, and reads two images in a real browser. Work joins only if nothing here that passes today stops passing.
 
 ## Where things live

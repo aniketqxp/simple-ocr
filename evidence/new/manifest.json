@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "authorship": "All visible text was authored for this synthetic fixture set; images are generated, not screenshots.",
+  "ground_truth_convention": "Text blocks in drawing order; line breaks preserve rendered lines and indentation. Blank lines separate blocks.",
+  "fixtures": [
+    {
+      "file": "01_prose.png",
+      "description": "Authored article excerpt with a serif headline, date, punctuation, and wrapped prose.",
+      "mode": "RGB",
+      "width": 1120,
+      "height": 650,
+      "sha256": "09b85b84f618082d0f6983c82304ca4c306ac2ebd5c7900f1dee8f30a241d102",
+      "ground_truth_text": "The quiet work of mapping a city\n\nFIELD NOTES  /  18 APRIL 2026\n\nAt dawn, the survey team followed the river east, recording\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\n\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\nThe answer, they agreed, starts with listening carefully.",
+      "text_blocks": [
+        "The quiet work of mapping a city",
+        "FIELD NOTES  /  18 APRIL 2026",
+        "At dawn, the survey team followed the river east, recording\nthe paths people actually used rather than the roads on the map.\nA baker pointed out a shortcut behind the old library; a cyclist\nmarked a crossing that disappears whenever the water rises.\n\nBy noon, their notebooks held 27 observations and one question:\nWho gets left out when a map shows only the official route?\nThe answer, they agreed, starts with listening carefully."
+      ]
+    },
+    {
+      "file": "02_code.png",
+      "description": "Authored Python code in a dark editor, preserving indentation and punctuation.",
+      "mode": "RGB",
+      "width": 1120,
+      "height": 620,
+      "sha256": "779cd790e41494ff3fc143003690dc76004f137056f03ef52756ca676f58bd57",
+      "ground_truth_text": "route_summary.py\n\ndef summarize_routes(routes):\n    totals = {}\n    for name, minutes in routes:\n        if minutes <= 0:\n            raise ValueError(\"minutes must be positive\")\n        totals[name] = totals.get(name, 0) + minutes\n    return sorted(totals.items(), key=lambda item: item[1])\n\nsample = [(\"north\", 12), (\"east\", 8), (\"north\", 5)]\nprint(summarize_routes(sample))  # [(\"east\", 8), (\"north\", 17)]",
+      "text_blocks": [
+        "route_summary.py",
+        "def summarize_routes(routes):\n    totals = {}\n    for name, minutes in routes:\n        if minutes <= 0:\n            raise ValueError(\"minutes must be positive\")\n        totals[name] = totals.get(name, 0) + minutes\n    return sorted(totals.items(), key=lambda item: item[1])\n\nsample = [(\"north\", 12), (\"east\", 8), (\"north\", 5)]\nprint(summarize_routes(sample))  # [(\"east\", 8), (\"north\", 17)]"
+      ]
+    },
+    {
+      "file": "03_mcq.png",
+      "description": "Authored multiple-choice question with numbered prompt and lettered options.",
+      "mode": "RGB",
+      "width": 1080,
+      "height": 640,
+      "sha256": "e569efc0e53780e93f1976c18bfe4b3d9f8bc9b1f5824c6ae450e598080c5c1b",
+      "ground_truth_text": "PRACTICE QUESTION  04\n\nA tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?\n\nA.  11 liters\nB.  16 liters\nC.  20 liters\nD.  31 liters\n\nChoose one answer.",
+      "text_blocks": [
+        "PRACTICE QUESTION  04",
+        "A tank contains 36 liters of water. A pump removes\n4 liters each minute. How much water remains after\n5 minutes?",
+        "A.  11 liters\nB.  16 liters\nC.  20 liters\nD.  31 liters",
+        "Choose one answer."
+      ]
+    },
+    {
+      "file": "04_mixed_small.png",
+      "description": "Authored dashboard fragment with small low-contrast labels, aligned numeric columns, and a footnote.",
+      "mode": "RGB",
+      "width": 1150,
+      "height": 620,
+      "sha256": "4d7bcf8a10e1d8b98f41ba9cba96093efdebcf7184ab5875e1a8da91afd52d5c",
+      "ground_truth_text": "Neighborhood garden / weekly log\n\nWEEK ENDING  24 MAY 2026\n\nPLOT\nHerb beds\nNorth terrace\nSeedling bench\nRain barrel\n\nTASK\nWatered\nWeeded\nRepotted\nInspected\n\nHOURS\n1.25\n0.75\n2.00\n0.50\n\nSTATUS\nDone\nDone\nPending\nDone\n\nNote: Pending work moves to next week; totals exclude travel time.\nContact: garden.team@example.org  |  Ref: G-026",
+      "text_blocks": [
+        "Neighborhood garden / weekly log",
+        "WEEK ENDING  24 MAY 2026",
+        "PLOT\nHerb beds\nNorth terrace\nSeedling bench\nRain barrel",
+        "TASK\nWatered\nWeeded\nRepotted\nInspected",
+        "HOURS\n1.25\n0.75\n2.00\n0.50",
+        "STATUS\nDone\nDone\nPending\nDone",
+        "Note: Pending work moves to next week; totals exclude travel time.\nContact: garden.team@example.org  |  Ref: G-026"
+      ]
+    }
+  ]
+}

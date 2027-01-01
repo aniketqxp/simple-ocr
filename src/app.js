@@ -1,5 +1,6 @@
 import { recognizeImage } from './ocr.js';
 import { formatTextMode, formatCodeMode, streamText, trimOuterBlankLines } from './format.js';
+import { formatCodeWithLayout } from './layout.js';
 
 const state = {
   images: [],
@@ -11,6 +12,8 @@ const elements = {
   dropZone: document.getElementById('dropZone'),
   imagesPreview: document.getElementById('imagesPreview'),
   processBtn: document.getElementById('processBtn'),
+  layoutOption: document.getElementById('layoutOption'),
+  preserveCodeLayout: document.getElementById('preserveCodeLayout'),
   clearBtn: document.getElementById('clearBtn'),
   progressContainer: document.getElementById('progressContainer'),
   progressFill: document.getElementById('progressFill'),
@@ -38,6 +41,7 @@ function bindEvents() {
       document.querySelectorAll('.ocr-mode-btn').forEach((btn) => btn.classList.remove('active'));
       button.classList.add('active');
       state.currentOcrMode = button.getAttribute('data-mode');
+      elements.layoutOption.hidden = state.currentOcrMode !== 'code';
     });
   });
 
@@ -260,6 +264,7 @@ async function processImages() {
     return;
   }
 
+  const preserveLayout = state.currentOcrMode === 'code' && elements.preserveCodeLayout.checked;
   state.isProcessing = true;
   updateProcessButton();
   elements.progressContainer.style.display = 'block';
@@ -280,15 +285,16 @@ async function processImages() {
         await streamText('\n\n' + '='.repeat(50) + '\n\n', elements.outputText);
       }
 
-      const text = await recognizeImage(image.dataUrl, state.currentOcrMode === 'code', (progressValue) => {
+      const { text, lines } = await recognizeImage(image.dataUrl, state.currentOcrMode === 'code', (progressValue) => {
         const percent = Math.round(progressValue * 100);
         elements.progressText.innerHTML = `<span class="loading-spinner"></span>Processing image ${index + 1} of ${total} (${percent}%)...`;
       });
 
       const trimmed = trimOuterBlankLines(text);
-      const formattedText = state.currentOcrMode === 'code'
-        ? formatCodeMode(trimmed)
-        : formatTextMode(trimmed);
+      let formattedText;
+      if (preserveLayout) formattedText = formatCodeWithLayout(text, lines);
+      else if (state.currentOcrMode === 'code') formattedText = formatCodeMode(trimmed);
+      else formattedText = formatTextMode(trimmed);
 
       await streamText(formattedText + '\n', elements.outputText);
     } catch (error) {

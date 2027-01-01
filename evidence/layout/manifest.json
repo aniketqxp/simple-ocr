@@ -1,0 +1,20 @@
+{
+  "authorship": "Synthetic locally authored code, generated with Windows Consolas; no user images.",
+  "fixtures": [
+    {
+      "file": "nested.png",
+      "sha256": "122008a1271d71f0411a9697fd58fe13842da111e77b30df9cb09b920c402637",
+      "reference": "def collect(items):\n    result = []\n    for item in items:\n        if item > 10:\n            result.append(item)\n        result.sort()\n    return result\nprint(collect([12, 4, 19]))"
+    },
+    {
+      "file": "two-space.png",
+      "sha256": "48d7523dbcfd0876d2b2c44392853c8d0920aab7bdea5299d4dcd9af26191918",
+      "reference": "function total(values) {\n  let sum = 0;\n  for (const value of values) {\n    sum += value;\n  }\n  return sum;\n}\nconsole.log(total([1, 2]));"
+    },
+    {
+      "file": "alignment.png",
+      "sha256": "84e055824f8fa5f6ea68833e7a68ea2d1098ffa86cf602e90d0c145557aeb13e",
+      "reference": "query = build_query(\n    source=\"notes\",\n    columns=[\"id\", \"name\"],\n    limit=20,\n)\nprint(query)"
+    }
+  ]
+}

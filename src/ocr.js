@@ -37,7 +37,7 @@ export async function recognizeImage(imageUrl, isCodeMode, onProgress, onTiming)
     const readyAt = performance.now();
     const result = await worker.recognize(imageUrl);
     onTiming?.({ initMs: readyAt - startedAt, recognizeMs: performance.now() - readyAt });
-    return result.data.text;
+    return { text: result.data.text, lines: result.data.lines };
   } finally {
     await worker.terminate();
   }

@@ -33,7 +33,7 @@
           const runs = [];
           for (let i = 0; i < RUNS; i += 1) {
             let timing;
-            const text = await recognizeImage(image, fixture.mode === 'code', null, (t) => { timing = t; });
+            const { text } = await recognizeImage(image, fixture.mode === 'code', null, (t) => { timing = t; });
             runs.push({ text, ...timing });
           }
           fixtures.push({ id: fixture.id, mode: fixture.mode, runs });
