@@ -20,5 +20,3 @@ A web page that turns images into text, in the browser. Text mode is for prose, 
 - 2026-12-31: Code mode cleans up text on this computer only. The optional Hugging Face AI formatting was removed, so no text leaves the browser.
 
 ## Tried, not kept
-
-<!-- hand edit test, safe to remove -->
