@@ -87,10 +87,12 @@ function showToast(message, type = 'success') {
 
 function updateCharCount() {
   const text = elements.outputText.value;
-  const count = text.length;
+  const characterCount = text.length;
+  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
   const lines = text === '' ? 0 : text.split(/\r\n|\r|\n/).length;
   elements.charCount.textContent =
-    `${count.toLocaleString()} character${count !== 1 ? 's' : ''}, ` +
+    `${characterCount.toLocaleString()} character${characterCount !== 1 ? 's' : ''}, ` +
+    `${wordCount.toLocaleString()} word${wordCount !== 1 ? 's' : ''}, ` +
     `${lines.toLocaleString()} line${lines !== 1 ? 's' : ''}`;
 }
 
@@ -217,7 +219,7 @@ function clearAll() {
   renderImages();
   updateProcessButton();
   elements.outputText.value = '';
-  elements.charCount.textContent = '0 characters';
+  updateCharCount();
   elements.progressContainer.style.display = 'none';
   showToast('All cleared', 'success');
 }
