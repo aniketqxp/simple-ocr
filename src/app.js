@@ -89,7 +89,11 @@ function updateCharCount() {
   const text = elements.outputText.value;
   const characterCount = text.length;
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
-  elements.charCount.textContent = `${characterCount.toLocaleString()} character${characterCount !== 1 ? 's' : ''}, ${wordCount.toLocaleString()} word${wordCount !== 1 ? 's' : ''}`;
+  const lines = text === '' ? 0 : text.split(/\r\n|\r|\n/).length;
+  elements.charCount.textContent =
+    `${characterCount.toLocaleString()} character${characterCount !== 1 ? 's' : ''}, ` +
+    `${wordCount.toLocaleString()} word${wordCount !== 1 ? 's' : ''}, ` +
+    `${lines.toLocaleString()} line${lines !== 1 ? 's' : ''}`;
 }
 
 function handlePaste(event) {
