@@ -86,8 +86,12 @@ function showToast(message, type = 'success') {
 }
 
 function updateCharCount() {
-  const count = elements.outputText.value.length;
-  elements.charCount.textContent = `${count.toLocaleString()} character${count !== 1 ? 's' : ''}`;
+  const text = elements.outputText.value;
+  const count = text.length;
+  const lines = text === '' ? 0 : text.split(/\r\n|\r|\n/).length;
+  elements.charCount.textContent =
+    `${count.toLocaleString()} character${count !== 1 ? 's' : ''}, ` +
+    `${lines.toLocaleString()} line${lines !== 1 ? 's' : ''}`;
 }
 
 function handlePaste(event) {
