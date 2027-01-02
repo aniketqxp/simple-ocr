@@ -2,47 +2,18 @@ name: Pip Check (OCR)
 
 on:
   workflow_dispatch:
-    inputs:
-      check:
-        description: Optional single check name to run (blank runs all)
-        required: false
-        default: ''
-  push:
-    branches: [main]
-  pull_request:
 
 permissions:
   contents: read
 
-concurrency:
-  group: pip-check-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: "Check: builds"
-        if: ${{ inputs.check == '' || inputs.check == 'builds' }}
-        run: node scripts/check.mjs builds
-      - name: "Check: tests"
-        if: ${{ inputs.check == '' || inputs.check == 'tests' }}
-        run: node scripts/check.mjs tests
-      - name: "Check: reads an image"
-        if: ${{ inputs.check == '' || inputs.check == 'reads an image' }}
-        run: node scripts/check.mjs reads
-      - name: Upload check artifacts (if any)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pip-check-artifacts
-          path: |
-            artifacts/
-            test-results/
-          if-no-files-found: ignore
-          retention-days: 7
+    uses: aniketqxp/.github/.github/workflows/pip-check.yml@v1
+    with:
+      setup_node: true
+      setup_python: false
+      timeout_minutes: 15
+      commands: |
+        node scripts/check.mjs builds
+        node scripts/check.mjs tests
+        node scripts/check.mjs reads
